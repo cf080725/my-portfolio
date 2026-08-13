@@ -8,20 +8,36 @@ export default function Preloader() {
   const { progress } = useProgress();
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [fakeProgress, setFakeProgress] = useState(0);
 
   useEffect(() => {
-    // Smoothly animate the display progress to match the actual progress
+    // Fake progress to ensure it always completes in ~1.5s even if no assets
+    const interval = setInterval(() => {
+      setFakeProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+        return prev + 2; // +2% every 30ms = ~1.5 seconds to 100%
+      });
+    }, 30);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    // Smoothly animate the display progress to match the actual progress (or fake progress)
     let animationFrameId: number;
     
     const updateProgress = () => {
       setDisplayProgress((prev) => {
-        // Interpolate towards actual progress
-        const diff = progress - prev;
+        const actualTarget = Math.max(progress, fakeProgress);
+        // Interpolate towards actualTarget
+        const diff = actualTarget - prev;
         const speed = 0.1; // adjust for smoothing speed
         const next = prev + diff * speed;
         
-        if (Math.abs(progress - next) < 0.1) {
-          return progress;
+        if (Math.abs(actualTarget - next) < 0.1) {
+          return actualTarget;
         }
         return next;
       });
@@ -34,15 +50,15 @@ export default function Preloader() {
   }, [progress]);
 
   useEffect(() => {
-    // When actual progress hits 100 and display progress catches up closely
-    if (progress === 100 && displayProgress >= 99.9) {
+    // When actual progress (or fake progress) hits 100 and display progress catches up closely
+    if (Math.max(progress, fakeProgress) === 100 && displayProgress >= 99.9) {
       // Add a slight delay before hiding the preloader to let the user see 100%
       const timeout = setTimeout(() => {
         setIsLoaded(true);
       }, 500);
       return () => clearTimeout(timeout);
     }
-  }, [progress, displayProgress]);
+  }, [progress, fakeProgress, displayProgress]);
 
   // Fallback: Show a "Click to enter" button if loading takes longer than 8 seconds
   const [showFallbackButton, setShowFallbackButton] = useState(false);

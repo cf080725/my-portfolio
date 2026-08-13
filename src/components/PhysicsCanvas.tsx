@@ -116,15 +116,15 @@ export default function PhysicsCanvas() {
       currentY += (targetY - currentY) * 0.08;
 
       if (spotlightRef.current) {
+        // Apply mask image for BOTH mobile and desktop
+        spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+        spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+        
         if (window.innerWidth < 768) {
-          // Mobile fallback: No heavy mask or filter to prevent black screen crashes
-          spotlightRef.current.style.maskImage = `none`;
-          spotlightRef.current.style.webkitMaskImage = `none`;
+          // Mobile: No heavy SVG filter, just a simple glow
           spotlightRef.current.style.filter = `drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
         } else {
           // Desktop: Heavy cinematic refraction
-          spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
           spotlightRef.current.style.filter = `url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
         }
       }
