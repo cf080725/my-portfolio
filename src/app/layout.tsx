@@ -19,7 +19,7 @@ function ImagePreloader() {
     <div style={{ display: "none" }} aria-hidden="true">
       <link rel="preload" as="image" href="/sunrise_realistic.png" />
       <link rel="preload" as="image" href="/noon_realistic.png" />
-      <link rel="preload" as="image" href="/3.png" />
+      <link rel="preload" as="image" href="/sunset_realistic.png" />
       <link rel="preload" as="image" href="/coding.png" />
       <link rel="preload" as="image" href="/visual_reconstruction.png" />
       <link rel="preload" as="image" href="/Snipaste_2026-08-12_20-30-26.png" />
