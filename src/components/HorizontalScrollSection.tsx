@@ -33,7 +33,7 @@ const services = [
 const IMAGES = {
   morning: "/sunrise_realistic.png",
   noon: "/noon_realistic.png",
-  sunset: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?q=80&w=1200&auto=format&fit=crop"
+  sunset: "/3.png"
 };
 
 export default function HorizontalScrollSection() {

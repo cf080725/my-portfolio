@@ -5,7 +5,6 @@ import SmoothScroll from "@/components/SmoothScroll";
 import CustomCursor from "@/components/CustomCursor";
 import Scene from "@/components/Scene";
 import CursorFollower from "@/components/CursorFollower";
-import Preloader from "@/components/Preloader";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -13,6 +12,21 @@ export const metadata: Metadata = {
   title: "A E T H E R | Portfolio",
   description: "Next-Gen Portfolio built with Next.js & WebGL",
 };
+
+// Invisible Image Preloader Component
+function ImagePreloader() {
+  return (
+    <div style={{ display: "none" }} aria-hidden="true">
+      <link rel="preload" as="image" href="/sunrise_realistic.png" />
+      <link rel="preload" as="image" href="/noon_realistic.png" />
+      <link rel="preload" as="image" href="/3.png" />
+      <link rel="preload" as="image" href="/coding.png" />
+      <link rel="preload" as="image" href="/visual_reconstruction.png" />
+      <link rel="preload" as="image" href="/Snipaste_2026-08-12_20-30-26.png" />
+      <link rel="preload" as="image" href="/Snipaste_2026-08-12_20-35-35.png" />
+    </div>
+  );
+}
 
 export default function RootLayout({
   children,
@@ -22,7 +36,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className={inter.className}>
-        <Preloader />
+        <ImagePreloader />
         <CustomCursor />
         <CursorFollower />
         <Scene />
