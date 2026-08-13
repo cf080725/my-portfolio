@@ -8,7 +8,11 @@ export default function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false);
   const [isTypingText, setIsTypingText] = useState(false);
 
+  const [isTouchDevice, setIsTouchDevice] = useState(true); // default true for SSR safety or check in useEffect
+
   useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    
     const updateMousePosition = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
@@ -35,14 +39,18 @@ export default function CustomCursor() {
       }
     };
 
-    window.addEventListener("mousemove", updateMousePosition);
-    window.addEventListener("mouseover", handleMouseOver);
+    if (!('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+        window.addEventListener("mousemove", updateMousePosition);
+        window.addEventListener("mouseover", handleMouseOver);
+    }
 
     return () => {
       window.removeEventListener("mousemove", updateMousePosition);
       window.removeEventListener("mouseover", handleMouseOver);
     };
   }, []);
+
+  if (isTouchDevice) return null;
 
   return (
     <>

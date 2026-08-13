@@ -44,6 +44,14 @@ export default function Preloader() {
     }
   }, [progress, displayProgress]);
 
+  // Fallback: If on mobile or if WebGL fails to load, force hide after 3 seconds
+  useEffect(() => {
+    const fallbackTimeout = setTimeout(() => {
+      setIsLoaded(true);
+    }, 4000);
+    return () => clearTimeout(fallbackTimeout);
+  }, []);
+
   return (
     <AnimatePresence>
       {!isLoaded && (
