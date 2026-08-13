@@ -113,9 +113,17 @@ export default function PhysicsCanvas() {
       currentY += (targetY - currentY) * 0.08;
 
       if (spotlightRef.current) {
-        // Expand the light radius slightly beyond the orb and soften the gradient for ambient glow
-        spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-        spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+        if (window.innerWidth < 768) {
+          // Mobile fallback: No heavy mask or filter to prevent black screen crashes
+          spotlightRef.current.style.maskImage = `none`;
+          spotlightRef.current.style.webkitMaskImage = `none`;
+          spotlightRef.current.style.filter = `drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
+        } else {
+          // Desktop: Heavy cinematic refraction
+          spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+          spotlightRef.current.style.filter = `url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
+        }
       }
       
       if (orbRef.current) {
@@ -162,7 +170,6 @@ export default function PhysicsCanvas() {
         ref={spotlightRef}
         className="absolute inset-0 z-10 text-white pointer-events-none"
         style={{
-          filter: "url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.3))",
           willChange: "mask-image" // Optimize performance
         }}
       >
@@ -185,7 +192,7 @@ export default function PhysicsCanvas() {
 
       {/* Layer 4: Cinematic Noise Overlay */}
       <div 
-        className="pointer-events-none absolute inset-0 opacity-[0.15] mix-blend-overlay z-30"
+        className="hidden md:block pointer-events-none absolute inset-0 opacity-[0.15] mix-blend-overlay z-30"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
         }}
