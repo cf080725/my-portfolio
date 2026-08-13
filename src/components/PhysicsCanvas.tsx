@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { setHasEntered } from "@/lib/store";
@@ -85,8 +85,11 @@ const MagneticButton = () => {
 export default function PhysicsCanvas() {
   const spotlightRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    setIsDesktop(window.innerWidth >= 768);
+
     let currentX = window.innerWidth / 2;
     let currentY = window.innerHeight / 2;
     let targetX = currentX;
@@ -143,22 +146,24 @@ export default function PhysicsCanvas() {
 
   return (
     <div className="relative w-screen h-screen bg-[#030303] overflow-hidden cursor-none selection:bg-white/20">
-      {/* SVG Filter for Liquid Glass Refraction */}
-      <svg className="absolute w-0 h-0" aria-hidden="true">
-        <defs>
-          <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
-            {/* Base frequency controls the 'waviness' of the glass */}
-            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.01" numOctaves="3" result="noise" />
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2 -0.5" in="noise" result="coloredNoise" />
-            <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale="35" xChannelSelector="R" yChannelSelector="G" result="displaced" />
-            <feGaussianBlur in="displaced" stdDeviation="1.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="displaced" />
-            </feMerge>
-          </filter>
-        </defs>
-      </svg>
+      {/* SVG Filter for Liquid Glass Refraction (Desktop Only to prevent X5 crash) */}
+      {isDesktop && (
+        <svg className="absolute w-0 h-0" aria-hidden="true">
+          <defs>
+            <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
+              {/* Base frequency controls the 'waviness' of the glass */}
+              <feTurbulence type="fractalNoise" baseFrequency="0.015 0.01" numOctaves="3" result="noise" />
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2 -0.5" in="noise" result="coloredNoise" />
+              <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale="35" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+              <feGaussianBlur in="displaced" stdDeviation="1.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="displaced" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
+      )}
 
       {/* Layer 1: The Abyss Base Typography (Barely visible) */}
       <div className="absolute inset-0 z-0 text-white/[0.04]">
@@ -185,7 +190,7 @@ export default function PhysicsCanvas() {
           height: 300,
           background: "radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15) 0%, transparent 45%)",
           boxShadow: "inset 0 0 25px rgba(255,255,255,0.03), inset 12px 12px 30px rgba(255,255,255,0.08), 0 0 40px rgba(255,255,255,0.05)",
-          mixBlendMode: "screen",
+          mixBlendMode: isDesktop ? "screen" : "normal",
           willChange: "transform"
         }}
       />

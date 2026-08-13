@@ -217,13 +217,19 @@ export default function Scene() {
         <fog attach="fog" args={["#020202", 15, 45]} />
         
         {/* Environment Map is CRITICAL for realistic water reflections */}
-        <Environment preset="city" />
+        {/* We use a solid black/dark environment instead of preset="city" to avoid hanging downloads on mobile */}
+        <Environment background={false}>
+          <mesh>
+            <sphereGeometry args={[50, 64, 64]} />
+            <meshBasicMaterial color="#111111" side={THREE.BackSide} />
+          </mesh>
+        </Environment>
         
         {/* Lighting Setup - Strictly Monochrome Premium */}
-        <ambientLight intensity={0.5} color="#ffffff" />
-        <pointLight position={[10, 20, 15]} intensity={200} color="#ffffff" />
-        <directionalLight position={[-20, -10, -5]} intensity={1.5} color="#e5e5e5" />
-        <directionalLight position={[20, -10, -5]} intensity={0.8} color="#cccccc" />
+        <ambientLight intensity={1.5} color="#ffffff" />
+        <pointLight position={[10, 20, 15]} intensity={300} color="#ffffff" />
+        <directionalLight position={[-20, -10, -5]} intensity={2.5} color="#e5e5e5" />
+        <directionalLight position={[20, -10, -5]} intensity={1.5} color="#cccccc" />
         
         <LiquidDarkMatter />
         <SubmergedText />
