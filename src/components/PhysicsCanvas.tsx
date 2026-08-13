@@ -116,15 +116,15 @@ export default function PhysicsCanvas() {
       currentY += (targetY - currentY) * 0.08;
 
       if (spotlightRef.current) {
-        // Apply mask image for BOTH mobile and desktop
-        spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-        spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-        
         if (window.innerWidth < 768) {
-          // Mobile: No heavy SVG filter, just a simple glow
+          // Mobile: Smaller spotlight, no heavy SVG filter
+          spotlightRef.current.style.maskImage = `radial-gradient(circle 150px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 150px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
           spotlightRef.current.style.filter = `drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
         } else {
-          // Desktop: Heavy cinematic refraction
+          // Desktop: Heavy cinematic refraction, larger spotlight
+          spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
+          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
           spotlightRef.current.style.filter = `url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
         }
       }
