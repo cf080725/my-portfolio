@@ -97,16 +97,15 @@ export default function HorizontalScrollSection() {
     ? scrollProgress * 2 
     : Math.max(0, 1 - (scrollProgress - 0.5) * 2); // 0 to 1 to 0
   const opacitySunset = Math.max(0, (scrollProgress - 0.5) * 2); // 0 to 1 from 50%
-
   return (
-    <section className="flex px-6 md:px-32 py-32 relative border-t border-white/5">
+    <section className="flex flex-col md:flex-row px-6 md:px-32 py-16 md:py-32 relative border-t border-white/5">
       
       {/* Left Side: English Title */}
-      <div className="w-1/4 hidden md:block pr-10 text-right shrink-0 z-20 pointer-events-none">
-        <div className="sticky top-[40vh] text-3xl font-extralight tracking-[4px] text-white/90 uppercase">
+      <div className="w-full md:w-1/4 pb-12 md:pb-0 md:pr-10 text-left md:text-right shrink-0 z-20 pointer-events-none">
+        <div className="md:sticky md:top-[40vh] text-2xl md:text-3xl font-extralight tracking-[4px] text-white/90 uppercase">
           <span className="block text-xs text-white/40 tracking-[2px] mb-2">02</span>
           Services
-          <p className="text-white/60 mt-6 font-light tracking-widest text-sm leading-relaxed normal-case">
+          <p className="text-white/60 mt-4 md:mt-6 font-light tracking-widest text-xs md:text-sm leading-relaxed normal-case">
             — <TypedReveal text="凭手艺吃饭，" delay={200} /><br/>
             <TypedReveal text="我能为你做什么：" delay={800} />
           </p>

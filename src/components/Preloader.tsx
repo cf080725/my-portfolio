@@ -44,11 +44,12 @@ export default function Preloader() {
     }
   }, [progress, displayProgress]);
 
-  // Fallback: If on mobile or if WebGL fails to load, force hide after 3 seconds
+  // Fallback: Show a "Click to enter" button if loading takes longer than 8 seconds
+  const [showFallbackButton, setShowFallbackButton] = useState(false);
   useEffect(() => {
     const fallbackTimeout = setTimeout(() => {
-      setIsLoaded(true);
-    }, 4000);
+      setShowFallbackButton(true);
+    }, 8000);
     return () => clearTimeout(fallbackTimeout);
   }, []);
 
@@ -83,7 +84,7 @@ export default function Preloader() {
           </div>
 
           {/* Minimalist Progress Line */}
-          <div className="absolute bottom-12 w-full max-w-md px-12">
+          <div className="absolute bottom-24 w-full max-w-md px-12">
             <div className="w-full h-[1px] bg-white/10 relative overflow-hidden">
               <motion.div 
                 className="absolute top-0 left-0 h-full bg-white/80"
@@ -92,6 +93,21 @@ export default function Preloader() {
               />
             </div>
           </div>
+
+          {/* Fallback Button for slow networks */}
+          <AnimatePresence>
+            {showFallbackButton && (
+              <motion.button
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsLoaded(true)}
+                className="absolute bottom-10 text-white/50 hover:text-white text-xs tracking-[0.2em] uppercase border border-white/20 px-6 py-2 rounded-full transition-colors active:bg-white/10 pointer-events-auto"
+              >
+                Enter Anyway (Slow Network)
+              </motion.button>
+            )}
+          </AnimatePresence>
         </motion.div>
       )}
     </AnimatePresence>

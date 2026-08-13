@@ -14,6 +14,16 @@ const WORDS = [
   "ELEGANCE"
 ];
 
+const Typography = () => (
+  <div className="flex flex-col items-center justify-center w-full h-full space-y-2 lg:space-y-4">
+    {WORDS.map((word, i) => (
+      <h1 key={i} className="text-[clamp(1.5rem,8vw,6.5rem)] font-black tracking-[0.05em] uppercase leading-none m-0">
+        {word}
+      </h1>
+    ))}
+  </div>
+);
+
 const MagneticButton = () => {
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -122,16 +132,6 @@ export default function PhysicsCanvas() {
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
-
-  const Typography = () => (
-    <div className="flex flex-col items-center justify-center w-full h-full space-y-2 lg:space-y-4">
-      {WORDS.map((word, i) => (
-        <h1 key={i} className="text-[clamp(2.5rem,6.5vw,6.5rem)] font-black tracking-[0.05em] uppercase leading-none m-0">
-          {word}
-        </h1>
-      ))}
-    </div>
-  );
 
   return (
     <div className="relative w-screen h-screen bg-[#030303] overflow-hidden cursor-none selection:bg-white/20">
