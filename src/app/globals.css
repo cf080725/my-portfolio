@@ -38,17 +38,14 @@ body {
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-faint);
+  background: transparent;
+  border: none;
   transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
 .glass-panel:hover {
-  border-color: var(--border-hover);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.05);
+  background: rgba(255, 255, 255, 0.02);
+  transform: translateY(-2px);
 }
 
 /* Text clipping utility for animations */

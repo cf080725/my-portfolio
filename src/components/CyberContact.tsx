@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useInView } from "framer-motion";
 import ScrollReveal from "./ScrollReveal";
 
 const CYBER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>[]{}";
@@ -8,13 +9,13 @@ const CYBER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>[]{}";
 function DecryptText({ text, defaultText }: { text: string, defaultText: string }) {
   const [displayText, setDisplayText] = useState(defaultText);
   const [isHovered, setIsHovered] = useState(false);
-  
+
   useEffect(() => {
     let interval: NodeJS.Timeout;
+    
     if (isHovered) {
       let iterations = 0;
-      // Controls how many times the characters scramble before landing on the final text
-      const maxIterations = 15; 
+      const maxIterations = 20; 
       
       interval = setInterval(() => {
         if (iterations >= maxIterations) {
@@ -23,14 +24,13 @@ function DecryptText({ text, defaultText }: { text: string, defaultText: string 
         } else {
           const scrambled = text.split("").map((char, index) => {
             if (char === " ") return " ";
-            // Reveal actual characters one by one from left to right
             if (index < iterations / 1.5) return text[index];
             return CYBER_CHARS[Math.floor(Math.random() * CYBER_CHARS.length)];
           }).join("");
           setDisplayText(scrambled);
           iterations++;
         }
-      }, 40);
+      }, 30);
     } else {
       setDisplayText(defaultText);
     }
@@ -114,10 +114,6 @@ export default function CyberContact() {
         
         <ScrollReveal delay={0.4}>
           <DecryptText defaultText="Email [ENCRYPTED_]" text="cfzwt@qq.com" />
-        </ScrollReveal>
-        
-        <ScrollReveal delay={0.5}>
-          <DecryptText defaultText="Location [ENCRYPTED_]" text="BEIJING, CN" />
         </ScrollReveal>
       </div>
     </div>

@@ -4,7 +4,6 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import CustomCursor from "@/components/CustomCursor";
 import Scene from "@/components/Scene";
-import DigitalTwin from "@/components/DigitalTwin";
 import CursorFollower from "@/components/CursorFollower";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -25,7 +24,6 @@ export default function RootLayout({
         <CustomCursor />
         <CursorFollower />
         <Scene />
-        <DigitalTwin />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

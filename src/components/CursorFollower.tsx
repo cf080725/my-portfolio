@@ -21,7 +21,7 @@ export default function CursorFollower() {
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       // Look for the closest element with the data-hover-image attribute
-      const elementWithImage = target.closest('[data-hover-image]') as HTMLElement;
+      const elementWithImage = target?.closest?.('[data-hover-image]') as HTMLElement | null;
       
       if (elementWithImage) {
         const imageSrc = elementWithImage.getAttribute('data-hover-image');
@@ -41,7 +41,7 @@ export default function CursorFollower() {
   }, [cursorX, cursorY]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden hidden md:block">
+    <div className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden">
       <AnimatePresence>
         {hoveredImage && (
           <motion.div

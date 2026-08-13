@@ -6,10 +6,12 @@ export default function ScrollReveal({
   children,
   className = "",
   delay = 0,
+  style,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  style?: React.CSSProperties;
 }) {
   return (
     <motion.div
@@ -18,6 +20,7 @@ export default function ScrollReveal({
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay }}
       className={className}
+      style={style}
     >
       {children}
     </motion.div>
