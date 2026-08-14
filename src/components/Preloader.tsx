@@ -16,16 +16,8 @@ const IMAGES_TO_PRELOAD = [
 export default function Preloader() {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    // Only show preloader on mobile
-    if (window.innerWidth >= 768) {
-      setIsLoaded(true);
-      return;
-    }
-    setIsMobile(true);
-
     let loadedCount = 0;
     const totalImages = IMAGES_TO_PRELOAD.length + 1;
     let actualProgress = 0;
@@ -90,8 +82,6 @@ export default function Preloader() {
       clearTimeout(fallbackTimeout);
     };
   }, []);
-
-  if (!isMobile) return null;
 
   return (
     <AnimatePresence>
