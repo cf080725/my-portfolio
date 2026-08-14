@@ -25,7 +25,7 @@ export default function Home() {
   }, [router]);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white selection:bg-white/20 overflow-hidden relative">
+    <main className="min-h-screen bg-transparent text-white selection:bg-white/20 overflow-hidden relative">
       
       {/* Back to Interactive Home Button */}
       <Link 

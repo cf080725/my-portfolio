@@ -15,8 +15,8 @@ function LiquidDarkMatter() {
   const ripples = useRef<{ x: number; y: number; time: number; strength: number }[]>([]);
   const lastMouse = useRef({ x: 0, y: 0 });
 
-  const gridX = 50; // Increased resolution for smoother water
-  const gridY = 50;
+  const gridX = 150; // High resolution for ultra-smooth water
+  const gridY = 150;
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -103,19 +103,21 @@ function LiquidDarkMatter() {
     }
     
     posAttr.needsUpdate = true;
-    if (meshRef.current) {
-      (meshRef.current.geometry as THREE.PlaneGeometry).computeVertexNormals();
+    if (geometryRef.current) {
+      geometryRef.current.computeVertexNormals();
     }
   });
 
   return (
-    <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, -5]}>
-      <planeGeometry ref={geometryRef} args={[50, 50, gridX, gridY]} />
-      <meshStandardMaterial 
-        color="#050505" 
-        metalness={0.9} 
-        roughness={0.1}
-        wireframe={false}
+    <mesh ref={meshRef}>
+      <planeGeometry ref={geometryRef} args={[120, 120, gridX, gridY]} />
+      <meshPhysicalMaterial 
+        color="#0a0a0a"
+        metalness={0.9}
+        roughness={0.15}
+        clearcoat={1.0}
+        clearcoatRoughness={0.0}
+        envMapIntensity={2.0} // Amplify the reflections!
       />
     </mesh>
   );
@@ -207,31 +209,23 @@ function SubmergedText() {
 // --- Main Scene ---
 export default function Scene() {
   const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none">
-      <Canvas 
-        camera={{ position: [0, 0, 20], fov: 45 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        dpr={[1, 2]}
-      >
-        <color attach="background" args={["#000000"]} />
+    <div className="fixed inset-0 z-0 pointer-events-none bg-[#020202] overflow-hidden flex items-center justify-center">
+      <Canvas camera={{ position: [0, 0, 35], fov: 60 }} dpr={[1, 2]}>
         <fog attach="fog" args={["#020202", 15, 45]} />
         
-        {/* Local HDRI Environment Map for realistic reflections without external dependency */}
-        <Environment files="/city.hdr" background={false} />
+        {/* Environment Map loaded locally from public/city.hdr (exact potsdamer_platz_1k) */}
+        <Environment files="/city.hdr" />
         
-        {/* Lighting Setup */}
-        <ambientLight intensity={1.5} color="#ffffff" />
-        <pointLight position={[10, 20, 15]} intensity={300} color="#ffffff" />
-        <directionalLight position={[-20, -10, -5]} intensity={2.5} color="#e5e5e5" />
-        <directionalLight position={[20, -10, -5]} intensity={1.5} color="#cccccc" />
+        {/* Lighting Setup - Strictly Monochrome Premium */}
+        <ambientLight intensity={0.5} color="#ffffff" />
+        <pointLight position={[10, 20, 15]} intensity={200} color="#ffffff" />
+        <directionalLight position={[-20, -10, -5]} intensity={1.5} color="#e5e5e5" />
+        <directionalLight position={[20, -10, -5]} intensity={0.8} color="#cccccc" />
         
         <LiquidDarkMatter />
         <SubmergedText />

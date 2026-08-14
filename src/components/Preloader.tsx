@@ -17,7 +17,7 @@ const IMAGES_TO_PRELOAD = [
 export default function Preloader() {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
-  const { progress: r3fProgress } = useProgress();
+  const { progress: r3fProgress, active: r3fActive } = useProgress();
 
   useEffect(() => {
     let loadedCount = 0;
@@ -25,9 +25,14 @@ export default function Preloader() {
     let actualProgress = 0;
 
     const updateProgress = () => {
-      // 50% weight to images, 50% weight to 3D assets
       const imageProgress = (loadedCount / totalImages) * 100;
-      actualProgress = Math.floor(imageProgress * 0.5 + r3fProgress * 0.5);
+      const r3fPercent = r3fActive ? r3fProgress : 100;
+      actualProgress = Math.floor(imageProgress * 0.5 + r3fPercent * 0.5);
+      
+      // If all images loaded and r3f not active, force 100
+      if (loadedCount >= totalImages && !r3fActive) {
+        actualProgress = 100;
+      }
     };
 
     // Preload images manually
@@ -44,7 +49,6 @@ export default function Preloader() {
       };
     });
 
-    // Call updateProgress whenever r3fProgress changes
     updateProgress();
 
     // Smoothly animate the display progress to match the actual progress
@@ -53,13 +57,12 @@ export default function Preloader() {
     const animateDisplayProgress = () => {
       setDisplayProgress((prev) => {
         const diff = actualProgress - prev;
-        const speed = 0.1; // adjust for smoothing speed
+        const speed = 0.15;
         const next = prev + diff * speed;
         
-        if (Math.abs(actualProgress - next) < 0.1) {
-          if (actualProgress === 100 && prev >= 99.9) {
-            // When fully loaded
-            setTimeout(() => setIsLoaded(true), 500);
+        if (Math.abs(actualProgress - next) < 0.2) {
+          if (actualProgress === 100 && prev >= 99) {
+            setTimeout(() => setIsLoaded(true), 300);
           }
           return actualProgress;
         }
@@ -70,16 +73,16 @@ export default function Preloader() {
     
     animationFrameId = requestAnimationFrame(animateDisplayProgress);
     
-    // Fallback: Show a "Click to enter" button if loading takes longer than 8 seconds
+    // Safety fallback: dismiss preloader after 3.5 seconds maximum
     const fallbackTimeout = setTimeout(() => {
       setIsLoaded(true);
-    }, 8000);
+    }, 3500);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
       clearTimeout(fallbackTimeout);
     };
-  }, [r3fProgress]);
+  }, [r3fProgress, r3fActive]);
 
   return (
     <AnimatePresence>
