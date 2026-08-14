@@ -98,14 +98,14 @@ export default function HorizontalScrollSection() {
     : Math.max(0, 1 - (scrollProgress - 0.5) * 2); // 0 to 1 to 0
   const opacitySunset = Math.max(0, (scrollProgress - 0.5) * 2); // 0 to 1 from 50%
   return (
-    <section className="flex flex-col md:flex-row px-6 md:px-32 py-16 md:py-32 relative border-t border-white/5">
+    <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative border-t border-white/5">
       
       {/* Left Side: English Title */}
-      <div className="w-full md:w-1/4 pb-12 md:pb-0 md:pr-10 text-left md:text-right shrink-0 z-20 pointer-events-none">
+      <div className="w-full md:w-1/4 pb-8 md:pb-0 md:pr-10 text-left md:text-right shrink-0 z-20 pointer-events-none">
         <div className="md:sticky md:top-[40vh] text-2xl md:text-3xl font-extralight tracking-[4px] text-white/90 uppercase">
           <span className="block text-xs text-white/40 tracking-[2px] mb-2">02</span>
           Services
-          <p className="text-white/60 mt-4 md:mt-6 font-light tracking-widest text-xs md:text-sm leading-relaxed normal-case">
+          <p className="text-white/60 mt-3 md:mt-6 font-light tracking-widest text-xs md:text-sm leading-relaxed normal-case">
             — <TypedReveal text="凭手艺吃饭，" delay={200} /><br/>
             <TypedReveal text="我能为你做什么：" delay={800} />
           </p>
@@ -122,13 +122,14 @@ export default function HorizontalScrollSection() {
           onMouseUp={handleMouseUp}
           onMouseMove={handleMouseMove}
           onScroll={handleScroll}
-          className="relative z-10 w-full overflow-x-auto hide-scrollbar flex gap-8 cursor-grab active:cursor-grabbing pb-8"
+          className="relative z-10 w-full overflow-x-auto hide-scrollbar flex gap-5 md:gap-8 cursor-grab active:cursor-grabbing pb-4 md:pb-8 touch-pan-x"
+          style={{ WebkitOverflowScrolling: "touch" }}
         >
           {services.map((svc, i) => (
             <div 
               key={i} 
               data-hover-image={svc.hoverImage}
-              className="relative w-[85vw] md:w-[400px] h-[65vh] md:h-[600px] shrink-0 rounded-2xl overflow-hidden group border border-white/10 hover:border-white/30 transition-colors duration-500 interactive"
+              className="relative w-[82vw] max-w-[340px] md:w-[400px] h-[480px] md:h-[600px] shrink-0 rounded-2xl overflow-hidden group border border-white/10 hover:border-white/30 transition-colors duration-500 interactive"
             >
               {/* IMAGE 1: Morning */}
               <div 
@@ -166,24 +167,31 @@ export default function HorizontalScrollSection() {
               {/* Gradient overlay to make text readable */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/20 z-10 pointer-events-none"></div>
 
-              <div className="relative z-20 p-8 flex flex-col h-full pointer-events-none select-none">
-                <div className="text-white/40 font-mono text-6xl font-black absolute top-6 right-6 opacity-30 group-hover:opacity-100 group-hover:text-white/90 transition-all duration-500">
+              <div className="relative z-20 p-6 md:p-8 flex flex-col h-full pointer-events-none select-none">
+                <div className="text-white/40 font-mono text-4xl md:text-6xl font-black absolute top-5 right-5 md:top-6 md:right-6 opacity-30 group-hover:opacity-100 group-hover:text-white/90 transition-all duration-500">
                   0{i+1}
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4 mt-10 group-hover:text-white transition-colors relative z-10 shadow-black drop-shadow-lg">
+                <h3 className="text-xl md:text-2xl font-bold text-white mb-3 mt-6 md:mt-10 group-hover:text-white transition-colors relative z-10 shadow-black drop-shadow-lg">
                   {svc.title}
                 </h3>
-                <p className="text-white/90 font-light leading-relaxed mb-8 flex-grow text-base shadow-black drop-shadow-md">
+                <p className="text-white/90 font-light leading-relaxed mb-6 flex-grow text-sm md:text-base shadow-black drop-shadow-md">
                   <TypedReveal text={svc.desc} delay={i * 200 + 200} speed={20} />
                 </p>
-                <div className="text-xs font-mono tracking-widest text-white/50 bg-black/40 px-4 py-2 rounded-full w-max backdrop-blur-sm border border-white/10 group-hover:border-white/30 transition-colors">
+                <div className="text-[10px] md:text-xs font-mono tracking-widest text-white/60 bg-black/50 px-3 py-1.5 md:px-4 md:py-2 rounded-full w-max backdrop-blur-sm border border-white/10 group-hover:border-white/30 transition-colors">
                   {svc.tag}
                 </div>
               </div>
             </div>
           ))}
           {/* Spacer block so the last card can scroll fully to the center/left */}
-          <div className="w-[10vw] shrink-0"></div>
+          <div className="w-[8vw] shrink-0"></div>
+        </div>
+
+        {/* Mobile Swipe Hint */}
+        <div className="md:hidden mt-2 text-center text-white/40 text-[11px] tracking-widest font-mono flex items-center justify-center gap-2">
+          <span>←</span>
+          <span>滑动探索更多</span>
+          <span>→</span>
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ import { Text, Environment, MeshTransmissionMaterial, Float } from "@react-three
 import * as THREE from "three";
 
 // --- Realistic Water / Liquid Dark Matter ---
-function LiquidDarkMatter() {
+function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const geometryRef = useRef<THREE.PlaneGeometry>(null);
   const mouse = useRef({ x: 0, y: 0 });
@@ -15,16 +15,31 @@ function LiquidDarkMatter() {
   const ripples = useRef<{ x: number; y: number; time: number; strength: number }[]>([]);
   const lastMouse = useRef({ x: 0, y: 0 });
 
-  const gridX = 150; // High resolution for ultra-smooth water
-  const gridY = 150;
+  const gridX = isMobile ? 64 : 140;
+  const gridY = isMobile ? 64 : 140;
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        mouse.current.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+        mouse.current.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+      }
+    };
+
     window.addEventListener("mousemove", onMouseMove);
-    return () => window.removeEventListener("mousemove", onMouseMove);
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchstart", onTouchMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchstart", onTouchMove);
+    };
   }, []);
 
   useFrame((state) => {
@@ -35,22 +50,21 @@ function LiquidDarkMatter() {
     const mouseWorldX = mouse.current.x * (viewport.width / 2);
     const mouseWorldY = mouse.current.y * (viewport.height / 2);
 
-    // Spawn new ripples if mouse moves fast enough (like dragging a finger in water)
+    // Spawn new ripples if pointer moves fast enough
     const dxM = mouseWorldX - lastMouse.current.x;
     const dyM = mouseWorldY - lastMouse.current.y;
     const speed = Math.sqrt(dxM * dxM + dyM * dyM);
     
     const lastRippleTime = ripples.current.length > 0 ? ripples.current[ripples.current.length - 1].time : 0;
     
-    // Increased speed threshold and added 150ms throttle to prevent messy waves
-    if (speed > 1.5 && time - lastRippleTime > 0.15) { 
+    if (speed > 1.2 && time - lastRippleTime > 0.15) { 
       ripples.current.push({
         x: mouseWorldX,
         y: mouseWorldY,
         time: time,
         strength: Math.min(speed * 0.3, 1.5)
       });
-      if (ripples.current.length > 25) {
+      if (ripples.current.length > 20) {
         ripples.current.shift();
       }
       lastMouse.current.x = mouseWorldX;
@@ -66,8 +80,7 @@ function LiquidDarkMatter() {
       // Ambient gentle ocean swells
       let z = Math.sin(x * 0.1 + time * 0.5) * 0.5 + Math.cos(y * 0.15 + time * 0.7) * 0.5;
       
-      // Calculate true water ripples (Bessel-like damped sine waves)
-      let rippleZ = 0;
+      // Calculate water ripples
       for (let j = 0; j < ripples.current.length; j++) {
         const r = ripples.current[j];
         const dx = x - r.x;
@@ -75,23 +88,19 @@ function LiquidDarkMatter() {
         const dist = Math.sqrt(dx * dx + dy * dy);
         const age = time - r.time;
         
-        const ageFalloff = Math.max(0, 1 - age / 3.0); // Fades over 3 seconds
-        const waveFront = age * 15; // Wave propagation speed
+        const ageFalloff = Math.max(0, 1 - age / 3.0);
+        const waveFront = age * 15;
         const distFromFront = dist - waveFront;
         
-        // Only calculate if the wave has reached this vertex
         if (dist < waveFront + 10 && ageFalloff > 0) {
-           // Ringing sine wave trailing behind the wavefront
-           const phase = distFromFront * 1.2; // Frequency of the rings
+           const phase = distFromFront * 1.2;
            const amplitude = ageFalloff * r.strength * 1.5;
-           // Envelope creates a packet of waves (like a drop in a pond)
            const envelope = Math.exp(-Math.abs(distFromFront) * 0.25);
-           rippleZ += Math.cos(phase) * envelope * amplitude;
+           z += Math.cos(phase) * envelope * amplitude;
         }
       }
-      z += rippleZ;
 
-      // Small constant wake at the cursor tip
+      // Small wake at pointer position
       const dxC = x - mouseWorldX;
       const dyC = y - mouseWorldY;
       const distC = Math.sqrt(dxC * dxC + dyC * dyC);
@@ -117,40 +126,52 @@ function LiquidDarkMatter() {
         roughness={0.15}
         clearcoat={1.0}
         clearcoatRoughness={0.0}
-        envMapIntensity={2.0} // Amplify the reflections!
+        envMapIntensity={2.0}
       />
     </mesh>
   );
 }
 
 // --- Submerged 3D Text ---
-function SubmergedText() {
+function SubmergedText({ isMobile }: { isMobile: boolean }) {
   const mouse = useRef({ x: 0, y: 0 });
   const groupRef = useRef<THREE.Group>(null);
   
+  const textSize = isMobile ? 9 : 14;
+
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        mouse.current.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+        mouse.current.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+      }
+    };
     window.addEventListener("mousemove", onMouseMove);
-    return () => window.removeEventListener("mousemove", onMouseMove);
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
   }, []);
   
   useFrame(() => {
     if (groupRef.current) {
-      groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, -mouse.current.x * 2.5, 0.05);
-      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, -mouse.current.y * 2.5, 0.05);
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, mouse.current.y * 0.15, 0.05);
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, mouse.current.x * 0.15, 0.05);
+      groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, -mouse.current.x * 2.0, 0.05);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, -mouse.current.y * 2.0, 0.05);
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, mouse.current.y * 0.12, 0.05);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, mouse.current.x * 0.12, 0.05);
     }
   });
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      {/* Background Shadow / Ambient Occlusion Layer */}
+      {/* Background Shadow Layer */}
       <Text
-        fontSize={14}
+        fontSize={textSize}
         letterSpacing={0.15}
         color="#000000"
         position={[0.2, -0.2, -2.0]}
@@ -158,9 +179,9 @@ function SubmergedText() {
         A E T H E R
       </Text>
 
-      {/* Deep Core Layer: Very dim, mysterious glow */}
+      {/* Deep Core Layer */}
       <Text
-        fontSize={14}
+        fontSize={textSize}
         letterSpacing={0.15}
         color="#ffffff"
         position={[0, 0, -1.0]} 
@@ -172,7 +193,7 @@ function SubmergedText() {
       {/* Floating Glass Refraction Layer */}
       <Float speed={2} rotationIntensity={0.1} floatIntensity={0.2}>
         <Text
-          fontSize={14}
+          fontSize={textSize}
           letterSpacing={0.15}
           position={[0, 0, 0.5]} 
         >
@@ -189,10 +210,10 @@ function SubmergedText() {
         </Text>
       </Float>
       
-      {/* Surface Layer: Crisp, premium silver chrome outline */}
+      {/* Surface Layer Chrome Outline */}
       <Float speed={1.5} rotationIntensity={0.05} floatIntensity={0.1}>
         <Text
-          fontSize={14}
+          fontSize={textSize}
           letterSpacing={0.15}
           fillOpacity={0}
           strokeWidth={0.02}
@@ -209,26 +230,37 @@ function SubmergedText() {
 // --- Main Scene ---
 export default function Scene() {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   
   if (!mounted) return null;
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none bg-[#020202] overflow-hidden flex items-center justify-center">
-      <Canvas camera={{ position: [0, 0, 35], fov: 60 }} dpr={[1, 2]}>
+      <Canvas 
+        camera={{ position: [0, 0, isMobile ? 42 : 35], fov: isMobile ? 65 : 60 }} 
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
+      >
         <fog attach="fog" args={["#020202", 15, 45]} />
         
-        {/* Environment Map loaded locally from public/city.hdr (exact potsdamer_platz_1k) */}
+        {/* Environment Map loaded locally from public/city.hdr */}
         <Environment files="/city.hdr" />
         
-        {/* Lighting Setup - Strictly Monochrome Premium */}
+        {/* Lighting Setup */}
         <ambientLight intensity={0.5} color="#ffffff" />
         <pointLight position={[10, 20, 15]} intensity={200} color="#ffffff" />
         <directionalLight position={[-20, -10, -5]} intensity={1.5} color="#e5e5e5" />
         <directionalLight position={[20, -10, -5]} intensity={0.8} color="#cccccc" />
         
-        <LiquidDarkMatter />
-        <SubmergedText />
+        <LiquidDarkMatter isMobile={isMobile} />
+        <SubmergedText isMobile={isMobile} />
       </Canvas>
     </div>
   );

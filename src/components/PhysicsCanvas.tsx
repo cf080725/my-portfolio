@@ -15,9 +15,12 @@ const WORDS = [
 ];
 
 const Typography = () => (
-  <div className="flex flex-col items-center justify-center w-full h-full space-y-2 lg:space-y-4">
+  <div className="flex flex-col items-center justify-center w-full h-full space-y-3 sm:space-y-4 select-none px-4">
     {WORDS.map((word, i) => (
-      <h1 key={i} className="text-[clamp(1.5rem,8vw,6.5rem)] font-black tracking-[0.05em] uppercase leading-none m-0">
+      <h1 
+        key={i} 
+        className="text-[clamp(1.15rem,6.8vw,5.5rem)] font-black tracking-[0.08em] sm:tracking-[0.15em] uppercase leading-none m-0 text-center whitespace-nowrap"
+      >
         {word}
       </h1>
     ))}
@@ -49,34 +52,34 @@ const MagneticButton = () => {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={() => setHasEntered(true)}
-      className="pointer-events-auto relative w-[80vw] sm:w-[400px] h-[150px] sm:h-[250px] flex items-center justify-center group z-50"
+      className="pointer-events-auto relative w-[85vw] max-w-[340px] sm:w-[400px] h-[100px] sm:h-[200px] flex items-center justify-center group z-50 touch-manipulation"
     >
       <span 
         ref={textRef}
         className="relative flex flex-col items-center transition-transform duration-700 ease-out"
       >
         {/* Text with Pulsing Dot and Arrow */}
-        <span className="flex items-center text-white/50 group-hover:text-white font-light tracking-[0.5em] uppercase text-[15px] transition-colors duration-700 z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0)] group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] ml-[0.5em]">
+        <span className="flex items-center text-white/60 group-hover:text-white font-light tracking-[0.35em] sm:tracking-[0.5em] uppercase text-[13px] sm:text-[15px] transition-colors duration-500 z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.6)] ml-[0.35em]">
           
           {/* Ethereal Pulsing Dot */}
-          <span className="relative flex h-[8px] w-[8px] mr-5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-40"></span>
-            <span className="relative inline-flex rounded-full h-[8px] w-[8px] bg-white/60 group-hover:bg-white transition-colors duration-700"></span>
+          <span className="relative flex h-[7px] w-[7px] sm:h-[8px] sm:w-[8px] mr-3 sm:mr-5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-50"></span>
+            <span className="relative inline-flex rounded-full h-full w-full bg-white/70 group-hover:bg-white transition-colors duration-500"></span>
           </span>
 
           VIEW PORTFOLIO
 
           {/* Elegant Arrow that slides on hover */}
-          <span className="ml-3 transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-2">
+          <span className="ml-2.5 sm:ml-3 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-2">
             →
           </span>
         </span>
         
         {/* Exquisite Light Blade Underline */}
-        <div className="absolute -bottom-4 w-0 h-[1px] bg-white transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:w-[120%]" />
+        <div className="absolute -bottom-3 sm:-bottom-4 w-12 sm:w-0 h-[1px] bg-white/40 group-hover:bg-white transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:w-[120%]" />
         
-        {/* Ethereal breathing glow that expands on hover */}
-        <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 blur-[20px] transition-all duration-1000 rounded-full scale-50 group-hover:scale-150 pointer-events-none" />
+        {/* Ethereal breathing glow */}
+        <div className="absolute inset-0 bg-white/5 group-hover:bg-white/15 blur-[25px] transition-all duration-700 rounded-full scale-75 group-hover:scale-150 pointer-events-none" />
       </span>
     </Link>
   );
@@ -86,76 +89,108 @@ export default function PhysicsCanvas() {
   const spotlightRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    setIsDesktop(window.innerWidth >= 768);
+    const desktop = window.innerWidth >= 768;
+    setIsDesktop(desktop);
+    setIsReady(true);
 
     let currentX = window.innerWidth / 2;
     let currentY = window.innerHeight / 2;
     let targetX = currentX;
     let targetY = currentY;
+    let isUserInteracting = false;
+    let lastInteractionTime = Date.now();
 
     const handleMouseMove = (e: MouseEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
+      isUserInteracting = true;
+      lastInteractionTime = Date.now();
     };
 
-    // Touch support for mobile devices
     const handleTouchMove = (e: TouchEvent) => {
-      targetX = e.touches[0].clientX;
-      targetY = e.touches[0].clientY;
+      if (e.touches.length > 0) {
+        targetX = e.touches[0].clientX;
+        targetY = e.touches[0].clientY;
+        isUserInteracting = true;
+        lastInteractionTime = Date.now();
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        targetX = e.touches[0].clientX;
+        targetY = e.touches[0].clientY;
+        isUserInteracting = true;
+        lastInteractionTime = Date.now();
+      }
     };
 
     window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
 
     let animationFrameId: number;
+    let clock = 0;
+
     const render = () => {
-      // Heavy lerping for liquid cinematic feel
+      clock += 0.02;
+
+      // Ambient wandering flashlight when idle
+      const timeSinceInteraction = Date.now() - lastInteractionTime;
+      if (!isUserInteracting || timeSinceInteraction > 2500) {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const rx = window.innerWidth * 0.25;
+        const ry = window.innerHeight * 0.2;
+        targetX = cx + Math.sin(clock * 0.8) * rx + Math.cos(clock * 1.3) * (rx * 0.3);
+        targetY = cy + Math.cos(clock * 0.6) * ry + Math.sin(clock * 1.1) * (ry * 0.3);
+      }
+
+      // Smooth liquid lag interpolation
       currentX += (targetX - currentX) * 0.08;
       currentY += (targetY - currentY) * 0.08;
 
+      const radius = window.innerWidth < 768 ? 130 : 260;
+
       if (spotlightRef.current) {
-        if (window.innerWidth < 768) {
-          // Mobile: Smaller spotlight, no heavy SVG filter
-          spotlightRef.current.style.maskImage = `radial-gradient(circle 150px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 150px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-          spotlightRef.current.style.filter = `drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
-        } else {
-          // Desktop: Heavy cinematic refraction, larger spotlight
-          spotlightRef.current.style.maskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-          spotlightRef.current.style.webkitMaskImage = `radial-gradient(circle 350px at ${currentX}px ${currentY}px, black 10%, rgba(0,0,0,0.4) 35%, transparent 75%)`;
-          spotlightRef.current.style.filter = `url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.3))`;
-        }
+        // Hardware-accelerated clipPath supported universally on iOS/Android/Chrome
+        const clipVal = `circle(${radius}px at ${currentX}px ${currentY}px)`;
+        spotlightRef.current.style.clipPath = clipVal;
+        spotlightRef.current.style.setProperty("-webkit-clip-path", clipVal);
       }
       
       if (orbRef.current) {
-        orbRef.current.style.transform = `translate(${currentX - 150}px, ${currentY - 150}px)`;
+        const orbSize = window.innerWidth < 768 ? 200 : 340;
+        orbRef.current.style.transform = `translate3d(${currentX - orbSize / 2}px, ${currentY - orbSize / 2}px, 0)`;
       }
 
       animationFrameId = requestAnimationFrame(render);
     };
+
     render();
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
   return (
-    <div className="relative w-screen h-screen bg-[#030303] overflow-hidden cursor-none selection:bg-white/20">
-      {/* SVG Filter for Liquid Glass Refraction (Desktop Only to prevent X5 crash) */}
+    <div className="relative w-screen h-screen bg-[#030303] overflow-hidden select-none">
+      {/* SVG Filter for Liquid Glass Refraction (Desktop Only for GPU optimization) */}
       {isDesktop && (
         <svg className="absolute w-0 h-0" aria-hidden="true">
           <defs>
             <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
-              {/* Base frequency controls the 'waviness' of the glass */}
               <feTurbulence type="fractalNoise" baseFrequency="0.015 0.01" numOctaves="3" result="noise" />
               <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2 -0.5" in="noise" result="coloredNoise" />
-              <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale="35" xChannelSelector="R" yChannelSelector="G" result="displaced" />
-              <feGaussianBlur in="displaced" stdDeviation="1.5" result="blur" />
+              <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale="25" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+              <feGaussianBlur in="displaced" stdDeviation="1" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="displaced" />
@@ -165,47 +200,52 @@ export default function PhysicsCanvas() {
         </svg>
       )}
 
-      {/* Layer 1: The Abyss Base Typography (Barely visible) */}
-      <div className="absolute inset-0 z-0 text-white/[0.04]">
+      {/* Layer 1: Base Dark Abyss Typography (Faint silhouette) */}
+      <div className="absolute inset-0 z-0 text-white/[0.04] pointer-events-none flex items-center justify-center">
         <Typography />
       </div>
 
-      {/* Layer 2: Refraction & Spotlight Masked Layer */}
+      {/* Layer 2: Flashlight Illuminated Spotlight Typography */}
       <div 
         ref={spotlightRef}
-        className="absolute inset-0 z-10 text-white pointer-events-none"
+        className="absolute inset-0 z-10 text-white pointer-events-none flex items-center justify-center transition-opacity duration-700"
         style={{
-          willChange: "mask-image" // Optimize performance
+          opacity: isReady ? 1 : 0,
+          filter: isDesktop ? "url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.4))" : "drop-shadow(0 0 10px rgba(255,255,255,0.3))",
+          willChange: "clip-path"
         }}
       >
         <Typography />
       </div>
 
-      {/* Layer 3: Glass Orb Specular Highlight (Smooth Lerp Follow) */}
+      {/* Layer 3: Glass Orb Specular Flashlight Halo */}
       <div 
         ref={orbRef}
-        className="absolute top-0 left-0 z-20 rounded-full pointer-events-none"
+        className="absolute top-0 left-0 z-20 rounded-full pointer-events-none transition-opacity duration-700"
         style={{
-          width: 300,
-          height: 300,
-          background: "radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15) 0%, transparent 45%)",
-          boxShadow: "inset 0 0 25px rgba(255,255,255,0.03), inset 12px 12px 30px rgba(255,255,255,0.08), 0 0 40px rgba(255,255,255,0.05)",
-          mixBlendMode: isDesktop ? "screen" : "normal",
+          width: isDesktop ? 340 : 200,
+          height: isDesktop ? 340 : 200,
+          opacity: isReady ? 1 : 0,
+          background: "radial-gradient(circle at 35% 35%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 40%, transparent 70%)",
+          boxShadow: "inset 0 0 25px rgba(255,255,255,0.05), inset 10px 10px 30px rgba(255,255,255,0.1), 0 0 50px rgba(255,255,255,0.08)",
+          mixBlendMode: "screen",
           willChange: "transform"
         }}
       />
 
-      {/* Layer 4: Cinematic Noise Overlay */}
+      {/* Layer 4: Cinematic Noise Overlay (Desktop) */}
       <div 
-        className="hidden md:block pointer-events-none absolute inset-0 opacity-[0.15] mix-blend-overlay z-30"
+        className="hidden md:block pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-overlay z-30"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
         }}
       />
 
-      {/* Center CTA - Minimalist & Exquisite */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-50">
-        <h2 className="text-white font-light tracking-[1em] text-xs mb-4 opacity-20 ml-[1em] mix-blend-difference">ENTER THE ABYSS</h2>
+      {/* Center CTA Button */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-50 px-4">
+        <h2 className="text-white font-light tracking-[0.5em] sm:tracking-[1em] text-[10px] sm:text-xs mb-3 sm:mb-4 opacity-30 ml-[0.5em] sm:ml-[1em] mix-blend-difference text-center">
+          ENTER THE ABYSS
+        </h2>
         <MagneticButton />
       </div>
     </div>

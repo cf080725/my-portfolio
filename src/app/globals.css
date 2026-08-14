@@ -16,8 +16,15 @@
   --color-accent: var(--accent);
 }
 
-* {
-  cursor: none !important;
+@media (hover: hover) and (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+}
+
+html, body {
+  -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;
 }
 
 body {

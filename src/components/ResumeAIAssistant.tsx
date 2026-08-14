@@ -111,12 +111,12 @@ export default function ResumeAIAssistant() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => setIsInputOpen(true)}
-            className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-[100] group flex items-center gap-3 bg-white/10 backdrop-blur-xl border border-white/20 p-2 pr-5 rounded-full shadow-[0_0_30px_rgba(255,255,255,0.15)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:bg-white/20 transition-all duration-500 overflow-hidden pointer-events-auto"
+            className="fixed bottom-4 right-4 md:bottom-10 md:right-10 z-[100] group flex items-center gap-2 md:gap-3 bg-black/60 md:bg-white/10 backdrop-blur-xl border border-white/20 p-1.5 pr-3.5 md:p-2 md:pr-5 rounded-full shadow-[0_0_25px_rgba(0,0,0,0.8)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:bg-white/20 transition-all duration-500 overflow-hidden pointer-events-auto touch-manipulation"
           >
-            <div className="relative flex items-center justify-center p-2.5 bg-white text-black rounded-full shadow-[0_0_15px_rgba(255,255,255,0.8)] group-hover:shadow-[0_0_25px_rgba(255,255,255,1)] transition-shadow">
-              <CFLogo size={20} className="drop-shadow-md" />
+            <div className="relative flex items-center justify-center p-2 md:p-2.5 bg-white text-black rounded-full shadow-[0_0_15px_rgba(255,255,255,0.8)] group-hover:shadow-[0_0_25px_rgba(255,255,255,1)] transition-shadow">
+              <CFLogo size={16} className="md:w-[20px] md:h-[20px] drop-shadow-md" />
             </div>
-            <span className="font-mono text-sm tracking-widest uppercase text-white/90 whitespace-nowrap">
+            <span className="font-mono text-xs md:text-sm tracking-widest uppercase text-white/90 whitespace-nowrap">
               AI Assistant
             </span>
           </motion.button>
@@ -131,9 +131,9 @@ export default function ResumeAIAssistant() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={dismissOverlay}
-            className="fixed inset-0 z-[90] flex items-center justify-center p-6 md:p-12 cursor-pointer"
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 md:p-12 cursor-pointer"
             style={{
-              background: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.98) 100%)",
+              background: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.98) 100%)",
               backdropFilter: "blur(12px)",
               WebkitBackdropFilter: "blur(12px)",
             }}
@@ -142,24 +142,24 @@ export default function ResumeAIAssistant() {
             {!isLoading && (
               <motion.div 
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5, transition: { delay: 2 } }}
-                className="absolute top-12 left-1/2 -translate-x-1/2 text-white/50 text-sm tracking-widest flex items-center gap-2 uppercase font-mono"
+                animate={{ opacity: 0.5, transition: { delay: 1.5 } }}
+                className="absolute top-6 md:top-12 left-1/2 -translate-x-1/2 text-white/50 text-xs md:text-sm tracking-widest flex items-center gap-2 uppercase font-mono px-4 text-center"
               >
-                <X size={14} /> Click anywhere or press ESC to dismiss
+                <X size={14} /> 点击任意位置关闭
               </motion.div>
             )}
 
-            <div className="max-w-4xl w-full text-left max-h-[60vh] overflow-y-auto pr-4 pointer-events-auto" style={{ scrollbarWidth: 'thin' }}>
+            <div className="max-w-4xl w-full text-left max-h-[70vh] overflow-y-auto pr-2 md:pr-4 pointer-events-auto" style={{ scrollbarWidth: 'thin' }}>
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-[clamp(1.1rem,2vw,1.8rem)] font-mono leading-relaxed tracking-wide text-white/90 drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] whitespace-pre-wrap"
+                className="text-[clamp(0.95rem,2.2vw,1.6rem)] font-mono leading-relaxed tracking-wide text-white/90 drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] whitespace-pre-wrap"
               >
                 {assistantMessage || "Synchronizing thought protocol..."}
               </motion.div>
               
               {isLoading && !assistantMessage && (
-                <div className="mt-12 flex justify-start gap-3 opacity-60">
+                <div className="mt-8 md:mt-12 flex justify-start gap-3 opacity-60">
                   <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" />
                   <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" style={{ animationDelay: "200ms" }} />
                   <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" style={{ animationDelay: "400ms" }} />
@@ -177,7 +177,7 @@ export default function ResumeAIAssistant() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 md:bottom-12 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xl px-6 pointer-events-auto"
+            className="fixed bottom-4 md:bottom-12 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xl px-4 md:px-6 pointer-events-auto"
           >
             <form 
               onSubmit={submitChat}
@@ -187,31 +187,31 @@ export default function ResumeAIAssistant() {
               <button
                 type="button"
                 onClick={() => setIsInputOpen(false)}
-                className="absolute -top-10 right-2 text-white/50 hover:text-white/90 transition-colors p-2 bg-black/40 rounded-full backdrop-blur-md border border-white/10"
+                className="absolute -top-9 right-1 text-white/60 hover:text-white/90 transition-colors p-1.5 bg-black/60 rounded-full backdrop-blur-md border border-white/20"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
 
               {/* Glowing Aura behind input */}
               <div className="absolute inset-0 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-colors duration-700" />
               
-              <div className="relative flex items-center w-full bg-black/80 backdrop-blur-2xl border border-white/20 rounded-full p-2 shadow-[0_0_50px_rgba(0,0,0,0.9)]">
-                <div className="pl-4 pr-2 flex items-center justify-center focus:outline-none">
-                  <Sparkles size={18} className="text-white/60 group-hover:text-white/100 transition-colors duration-500" />
+              <div className="relative flex items-center w-full bg-black/90 backdrop-blur-2xl border border-white/20 rounded-full p-1.5 md:p-2 shadow-[0_0_50px_rgba(0,0,0,0.9)]">
+                <div className="pl-3 md:pl-4 pr-1 md:pr-2 flex items-center justify-center focus:outline-none">
+                  <Sparkles size={16} className="text-white/60 group-hover:text-white/100 transition-colors duration-500" />
                 </div>
                 <input
                   autoFocus
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask the A.I. Digital Clone..."
-                  className="w-full bg-transparent border-none outline-none text-white/90 placeholder-white/40 text-base tracking-wide font-light px-2 py-1"
+                  placeholder="向 AI 数字分身提问..."
+                  className="w-full bg-transparent border-none outline-none text-white/90 placeholder-white/40 text-sm md:text-base tracking-wide font-light px-2 py-1"
                 />
                 <button
                   type="submit"
                   disabled={!(input || "").trim() || isLoading}
-                  className="p-3 rounded-full bg-white/20 text-white hover:bg-white/30 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] disabled:opacity-50 transition-all duration-300 ml-2 flex items-center justify-center"
+                  className="p-2.5 md:p-3 rounded-full bg-white/20 text-white hover:bg-white/30 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] disabled:opacity-40 transition-all duration-300 ml-1 md:ml-2 flex items-center justify-center"
                 >
-                  <Send size={16} />
+                  <Send size={15} />
                 </button>
               </div>
             </form>

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useInView } from "framer-motion";
+import { useState, useEffect } from "react";
 import ScrollReveal from "./ScrollReveal";
 
 const CYBER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>[]{}";
@@ -9,6 +8,7 @@ const CYBER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>[]{}";
 function DecryptText({ text, defaultText }: { text: string, defaultText: string }) {
   const [displayText, setDisplayText] = useState(defaultText);
   const [isHovered, setIsHovered] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -37,47 +37,47 @@ function DecryptText({ text, defaultText }: { text: string, defaultText: string 
     return () => clearInterval(interval);
   }, [isHovered, text, defaultText]);
 
-  return (
-    <div 
-      className="relative group/item cursor-crosshair py-8 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between overflow-hidden"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {/* Background Hover Glitch */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/0 via-cyan-900/10 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 z-0"></div>
-      
-      <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-16 relative z-10 px-4 md:px-8 w-full">
-        <span className="text-white/40 font-mono text-sm tracking-[0.2em] uppercase w-48 shrink-0">
-          // {defaultText.split(' ')[0]}
-        </span>
-        <span className="text-3xl md:text-5xl font-black font-mono tracking-tighter text-white transition-colors duration-300 group-hover/item:text-cyan-400 w-full whitespace-nowrap">
-          {displayText}
-        </span>
-      </div>
-
-      <CopyButton textToCopy={text} isHovered={isHovered} />
-    </div>
-  );
-}
-
-function CopyButton({ textToCopy, isHovered }: { textToCopy: string, isHovered: boolean }) {
-  const [copied, setCopied] = useState(false);
-  
-  const handleCopy = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(textToCopy);
+  const handleTrigger = () => {
+    setIsHovered(true);
+    navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className={`relative z-10 px-8 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0 md:pointer-events-none'}`}>
-      <button 
-        onClick={handleCopy}
-        className={`px-6 py-3 font-mono text-xs tracking-[0.2em] transition-all duration-300 whitespace-nowrap border ${copied ? 'border-green-400 text-green-400 bg-green-400/10' : 'border-white/30 text-white/80 hover:bg-cyan-900/50 hover:border-cyan-400 hover:text-cyan-400'}`}
-      >
-        {copied ? '[ COPIED_OK ]' : '[ COPY_DATA ]'}
-      </button>
+    <div 
+      className="relative group/item cursor-pointer md:cursor-crosshair py-5 md:py-8 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden touch-manipulation"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={handleTrigger}
+    >
+      {/* Background Hover Glitch */}
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/0 via-cyan-900/10 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 z-0"></div>
+      
+      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-16 relative z-10 px-2 md:px-8 w-full">
+        <span className="text-white/40 font-mono text-xs md:text-sm tracking-[0.2em] uppercase w-36 md:w-48 shrink-0">
+          // {defaultText.split(' ')[0]}
+        </span>
+        <span className="text-xl sm:text-3xl md:text-5xl font-black font-mono tracking-tighter text-white transition-colors duration-300 group-hover/item:text-cyan-400 w-full break-all md:whitespace-nowrap">
+          {displayText}
+        </span>
+      </div>
+
+      <div className="relative z-10 px-2 md:px-8 shrink-0 flex justify-end">
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            handleTrigger();
+          }}
+          className={`px-4 py-2 md:px-6 md:py-3 font-mono text-[10px] md:text-xs tracking-[0.2em] transition-all duration-300 whitespace-nowrap border rounded ${
+            copied 
+              ? 'border-green-400 text-green-400 bg-green-400/15' 
+              : 'border-white/30 text-white/80 bg-black/40 hover:bg-cyan-900/50 hover:border-cyan-400 hover:text-cyan-400'
+          }`}
+        >
+          {copied ? '[ COPIED_OK ]' : '[ COPY_DATA ]'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -87,12 +87,12 @@ export default function CyberContact() {
     <div className="w-full">
       {/* Massive Typography Terminal Header */}
       <ScrollReveal>
-        <div className="group relative mb-24 cursor-crosshair pb-12 border-b border-white/5">
-          <h2 className="text-[clamp(3.5rem,8vw,9rem)] font-black leading-[0.9] tracking-tighter text-transparent" style={{ WebkitTextStroke: "2px rgba(255,255,255,0.15)" }}>
+        <div className="group relative mb-12 md:mb-24 cursor-crosshair pb-8 md:pb-12 border-b border-white/5">
+          <h2 className="text-[clamp(2.4rem,8vw,9rem)] font-black leading-[0.9] tracking-tighter text-transparent" style={{ WebkitTextStroke: "2px rgba(255,255,255,0.15)" }}>
             <span className="group-hover:text-white transition-colors duration-500 delay-75" style={{ WebkitTextStroke: "0px" }}>&gt; INITIATE_</span>
             <br/>
             <span className="group-hover:text-cyan-400 transition-colors duration-500 delay-150" style={{ WebkitTextStroke: "0px" }}>CONTACT</span>
-            <span className="inline-block w-[clamp(1rem,2vw,3rem)] h-[clamp(2.5rem,6vw,7rem)] bg-cyan-400 ml-4 animate-pulse relative top-2"></span>
+            <span className="inline-block w-[clamp(0.8rem,2vw,3rem)] h-[clamp(1.8rem,6vw,7rem)] bg-cyan-400 ml-3 md:ml-4 animate-pulse relative top-1 md:top-2"></span>
           </h2>
           
           {/* Scrolling hex background revealed on hover */}
