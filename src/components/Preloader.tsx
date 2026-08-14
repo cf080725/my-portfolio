@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useProgress } from "@react-three/drei";
 import { motion, AnimatePresence } from "framer-motion";
 
 const IMAGES_TO_PRELOAD = [
@@ -16,6 +17,7 @@ const IMAGES_TO_PRELOAD = [
 export default function Preloader() {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { progress: r3fProgress } = useProgress();
 
   useEffect(() => {
     let loadedCount = 0;
@@ -23,7 +25,9 @@ export default function Preloader() {
     let actualProgress = 0;
 
     const updateProgress = () => {
-      actualProgress = Math.floor((loadedCount / totalImages) * 100);
+      // 50% weight to images, 50% weight to 3D assets
+      const imageProgress = (loadedCount / totalImages) * 100;
+      actualProgress = Math.floor(imageProgress * 0.5 + r3fProgress * 0.5);
     };
 
     // Preload images manually
@@ -39,6 +43,9 @@ export default function Preloader() {
         updateProgress();
       };
     });
+
+    // Call updateProgress whenever r3fProgress changes
+    updateProgress();
 
     // Smoothly animate the display progress to match the actual progress
     let animationFrameId: number;
@@ -72,7 +79,7 @@ export default function Preloader() {
       cancelAnimationFrame(animationFrameId);
       clearTimeout(fallbackTimeout);
     };
-  }, []);
+  }, [r3fProgress]);
 
   return (
     <AnimatePresence>

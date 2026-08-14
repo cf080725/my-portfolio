@@ -225,7 +225,7 @@ export default function Scene() {
         <fog attach="fog" args={["#020202", 15, 45]} />
         
         {/* Local HDRI Environment Map for realistic reflections without external dependency */}
-        <Environment files="/environment.hdr" background={false} />
+        <Environment files="/city.hdr" background={false} />
         
         {/* Lighting Setup */}
         <ambientLight intensity={1.5} color="#ffffff" />
