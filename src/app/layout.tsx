@@ -25,6 +25,7 @@ function ImagePreloader() {
       <link rel="preload" as="image" href="/visual_reconstruction.png" />
       <link rel="preload" as="image" href="/Snipaste_2026-08-12_20-30-26.png" />
       <link rel="preload" as="image" href="/Snipaste_2026-08-12_20-35-35.png" />
+      <link rel="preload" as="fetch" href="/environment.hdr" crossOrigin="anonymous" />
     </div>
   );
 }
@@ -36,6 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
+      <head>
+        <link rel="preload" as="font" href="/font.ttf" type="font/ttf" crossOrigin="anonymous" />
+      </head>
       <body className={inter.className}>
         <ImagePreloader />
         <Preloader />

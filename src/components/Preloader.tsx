@@ -27,7 +27,7 @@ export default function Preloader() {
     setIsMobile(true);
 
     let loadedCount = 0;
-    const totalImages = IMAGES_TO_PRELOAD.length;
+    const totalImages = IMAGES_TO_PRELOAD.length + 1;
     let actualProgress = 0;
 
     const updateProgress = () => {
@@ -43,10 +43,18 @@ export default function Preloader() {
         updateProgress();
       };
       img.onerror = () => {
-        // Even if one fails, we count it so it doesn't get stuck forever
         loadedCount++;
         updateProgress();
       };
+    });
+
+    // Also preload the HDR environment map
+    fetch("/environment.hdr").then(() => {
+      // Treat HDR as 2 assets worth of weight for loading progress, or just 1.
+      // We need to increase totalImages by 1.
+    }).catch(() => {}).finally(() => {
+      loadedCount++;
+      updateProgress();
     });
 
     // Smoothly animate the display progress to match the actual progress
