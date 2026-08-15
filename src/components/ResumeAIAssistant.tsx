@@ -1,220 +1,166 @@
 "use client";
 
-import { useEffect, useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Send, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Check, Copy, Crosshair, Send, Sparkles, X } from "lucide-react";
 
-const CFLogo = ({ size = 24, className = "" }: { size?: number, className?: string }) => (
-  <svg 
-    width={size} 
-    height={size} 
-    viewBox="0 0 100 100" 
-    fill="none" 
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-  >
-    {/* Geometric C */}
-    <path 
-      d="M 45 25 L 25 25 L 10 50 L 25 75 L 45 75" 
-      stroke="currentColor" 
-      strokeWidth="10" 
-      strokeLinecap="square" 
-      strokeLinejoin="bevel" 
-    />
-    {/* Geometric F */}
-    <path 
-      d="M 50 75 L 75 25 L 95 25 M 65 45 L 85 45" 
-      stroke="currentColor" 
-      strokeWidth="10" 
-      strokeLinecap="square" 
-      strokeLinejoin="bevel" 
-    />
-    {/* Decorative Tech Accents */}
-    <rect x="15" y="10" width="10" height="4" fill="currentColor" opacity="0.5" />
-    <rect x="75" y="85" width="10" height="4" fill="currentColor" opacity="0.5" />
-  </svg>
-);
+type AssistantMode = "OPEN" | "PROVE" | "MAKE";
+type Evidence = { label: string; href: string; detail: string };
+type AssistantResponse = { text: string; mode: AssistantMode; evidence: Evidence[] };
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
+const prompts = [
+  { label: "了解程福", query: "程福真正擅长什么？请用真实作品证明。", mode: "PROVE" },
+  { label: "验证作品", query: "这个作品集最值得验证的技术和交互能力是什么？", mode: "PROVE" },
+  { label: "自由提问", query: "帮我拆解一个值得做的个人作品集方向。", mode: "OPEN" },
+] as const;
 
 export default function ResumeAIAssistant() {
+  const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [assistantMessage, setAssistantMessage] = useState("");
-  const [isInputOpen, setIsInputOpen] = useState(false);
+  const [response, setResponse] = useState<AssistantResponse | null>(null);
+  const [history, setHistory] = useState<ChatMessage[]>([]);
+  const [copied, setCopied] = useState(false);
 
-  const isTypingOrHasResponse = isLoading || !!assistantMessage;
-
-  // Dismiss the overlay by clearing the chat history
-  const dismissOverlay = useCallback(() => {
-    if (!isLoading) {
-      setAssistantMessage("");
-    }
+  const close = useCallback(() => {
+    if (!isLoading) setIsOpen(false);
   }, [isLoading]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        dismissOverlay();
-        setIsInputOpen(false);
-      }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [dismissOverlay]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [close]);
 
-  const submitChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
-    
-    const query = input.trim();
+  const ask = async (query: string) => {
+    const cleanQuery = query.trim();
+    if (!cleanQuery || isLoading) return;
+
+    const nextHistory = [...history, { role: "user" as const, content: cleanQuery }];
+    setHistory(nextHistory);
     setInput("");
-    setAssistantMessage("");
-    setIsInputOpen(false); // Hide input bar when submitting
+    setResponse(null);
     setIsLoading(true);
-    
+
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: query }] })
+      const result = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextHistory }),
       });
-      
-      if (!res.body) throw new Error('No response body');
-      
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let done = false;
-      let text = "";
-      
-      while (!done) {
-        const { value, done: doneReading } = await reader.read();
-        done = doneReading;
-        if (value) {
-          text += decoder.decode(value, { stream: true });
-          setAssistantMessage(text);
-        }
-      }
-    } catch(err) {
-      console.error("Chat error:", err);
-      setAssistantMessage("Connection disrupted. Please try again.");
+      const payload = (await result.json()) as { text?: string; mode?: AssistantMode; evidence?: Evidence[]; error?: string };
+      if (!result.ok) throw new Error(payload.error ?? "The AI service rejected the request.");
+      if (!payload.text) throw new Error("The AI service returned an empty response.");
+
+      setResponse({ text: payload.text, mode: payload.mode ?? "OPEN", evidence: payload.evidence ?? [] });
+      setHistory([...nextHistory, { role: "assistant", content: payload.text }]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "The AI service is temporarily unavailable.";
+      setResponse({ text: message, mode: "OPEN", evidence: [] });
     } finally {
       setIsLoading(false);
     }
   };
 
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void ask(input);
+  };
+
+  const copyAnswer = async () => {
+    if (!response?.text) return;
+    await navigator.clipboard.writeText(response.text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
   return (
     <>
-      {/* Floating AI Assistant Button */}
-      <AnimatePresence>
-        {!isInputOpen && !isTypingOrHasResponse && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            onClick={() => setIsInputOpen(true)}
-            className="fixed bottom-4 right-4 md:bottom-10 md:right-10 z-[100] group flex items-center gap-2 md:gap-3 bg-black/60 md:bg-white/10 backdrop-blur-xl border border-white/20 p-1.5 pr-3.5 md:p-2 md:pr-5 rounded-full shadow-[0_0_25px_rgba(0,0,0,0.8)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:bg-white/20 transition-all duration-500 overflow-hidden pointer-events-auto touch-manipulation"
-          >
-            <div className="relative flex items-center justify-center p-2 md:p-2.5 bg-white text-black rounded-full shadow-[0_0_15px_rgba(255,255,255,0.8)] group-hover:shadow-[0_0_25px_rgba(255,255,255,1)] transition-shadow">
-              <CFLogo size={16} className="md:w-[20px] md:h-[20px] drop-shadow-md" />
-            </div>
-            <span className="font-mono text-xs md:text-sm tracking-widest uppercase text-white/90 whitespace-nowrap">
-              AI Assistant
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+      <motion.button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-label="Open CF-OS personal intelligence system"
+        className="fixed bottom-5 right-5 z-[100] flex items-center gap-3 border border-white/25 bg-[#070707]/90 px-4 py-3 text-left text-white shadow-[0_0_35px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-all hover:border-cyan-200/70 hover:bg-white/[0.08] md:bottom-8 md:right-8"
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        <span className="relative flex h-8 w-8 items-center justify-center border border-white/30 text-cyan-100">
+          <Crosshair size={17} strokeWidth={1.3} />
+          <span className="absolute right-0 top-0 h-1.5 w-1.5 bg-cyan-200 shadow-[0_0_8px_rgba(165,243,252,0.9)]" />
+        </span>
+        <span>
+          <span className="block font-mono text-[9px] tracking-[0.25em] text-white/40">CF-OS / ONLINE</span>
+          <span className="mt-1 block text-xs tracking-[0.2em] text-white/90">ASK THE FIELD</span>
+        </span>
+      </motion.button>
 
-      {/* Cinematic Voice Overlay */}
       <AnimatePresence>
-        {isTypingOrHasResponse && (
-          <motion.div 
+        {isOpen && (
+          <motion.div
+            className="fixed inset-0 z-[240] bg-black/70 backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={dismissOverlay}
-            className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 md:p-12 cursor-pointer"
-            style={{
-              background: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.98) 100%)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-            }}
+            onClick={close}
           >
-            {/* Close hint */}
-            {!isLoading && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5, transition: { delay: 1.5 } }}
-                className="absolute top-6 md:top-12 left-1/2 -translate-x-1/2 text-white/50 text-xs md:text-sm tracking-widest flex items-center gap-2 uppercase font-mono px-4 text-center"
-              >
-                <X size={14} /> 点击任意位置关闭
-              </motion.div>
-            )}
-
-            <div className="max-w-4xl w-full text-left max-h-[70vh] overflow-y-auto pr-2 md:pr-4 pointer-events-auto" style={{ scrollbarWidth: 'thin' }}>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-[clamp(0.95rem,2.2vw,1.6rem)] font-mono leading-relaxed tracking-wide text-white/90 drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] whitespace-pre-wrap"
-              >
-                {assistantMessage || "Synchronizing thought protocol..."}
-              </motion.div>
-              
-              {isLoading && !assistantMessage && (
-                <div className="mt-8 md:mt-12 flex justify-start gap-3 opacity-60">
-                  <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" style={{ animationDelay: "200ms" }} />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_10px_white] animate-pulse" style={{ animationDelay: "400ms" }} />
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Global Input Bar (Hidden by default, pops up when FAB clicked) */}
-      <AnimatePresence>
-        {isInputOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-4 md:bottom-12 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xl px-4 md:px-6 pointer-events-auto"
-          >
-            <form 
-              onSubmit={submitChat}
-              className="relative group flex items-center"
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="CF-OS personal intelligence system"
+              className="absolute right-0 top-0 flex h-[100dvh] w-full max-w-[560px] flex-col border-l border-white/15 bg-[#070707] shadow-[-20px_0_80px_rgba(0,0,0,0.55)]"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+              onClick={(event) => event.stopPropagation()}
             >
-              {/* Close Input Button */}
-              <button
-                type="button"
-                onClick={() => setIsInputOpen(false)}
-                className="absolute -top-9 right-1 text-white/60 hover:text-white/90 transition-colors p-1.5 bg-black/60 rounded-full backdrop-blur-md border border-white/20"
-              >
-                <X size={15} />
-              </button>
-
-              {/* Glowing Aura behind input */}
-              <div className="absolute inset-0 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-colors duration-700" />
-              
-              <div className="relative flex items-center w-full bg-black/90 backdrop-blur-2xl border border-white/20 rounded-full p-1.5 md:p-2 shadow-[0_0_50px_rgba(0,0,0,0.9)]">
-                <div className="pl-3 md:pl-4 pr-1 md:pr-2 flex items-center justify-center focus:outline-none">
-                  <Sparkles size={16} className="text-white/60 group-hover:text-white/100 transition-colors duration-500" />
+              <header className="border-b border-white/10 px-6 pb-5 pt-6 sm:px-8">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] text-cyan-100/75"><span className="h-1.5 w-1.5 bg-cyan-200 shadow-[0_0_8px_rgba(165,243,252,0.9)]" /> CF-OS / PERSONAL INTELLIGENCE SYSTEM</div>
+                    <h2 className="mt-4 text-2xl font-light tracking-[0.12em] text-white">AETHER FIELD</h2>
+                    <p className="mt-2 max-w-[36ch] font-mono text-[10px] leading-relaxed tracking-[0.12em] text-white/40">OPEN WORLD KNOWLEDGE · VERIFIED PERSONAL EVIDENCE · EXECUTABLE OUTPUT</p>
+                  </div>
+                  <button type="button" onClick={close} aria-label="Close CF-OS" className="border border-white/15 p-2 text-white/55 transition-colors hover:border-white/60 hover:text-white"><X size={17} strokeWidth={1.4} /></button>
                 </div>
-                <input
-                  autoFocus
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="向 AI 数字分身提问..."
-                  className="w-full bg-transparent border-none outline-none text-white/90 placeholder-white/40 text-sm md:text-base tracking-wide font-light px-2 py-1"
-                />
-                <button
-                  type="submit"
-                  disabled={!(input || "").trim() || isLoading}
-                  className="p-2.5 md:p-3 rounded-full bg-white/20 text-white hover:bg-white/30 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] disabled:opacity-40 transition-all duration-300 ml-1 md:ml-2 flex items-center justify-center"
-                >
-                  <Send size={15} />
-                </button>
+                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[9px] tracking-[0.2em] text-white/35"><span>SESSION / {history.length.toString().padStart(2, "0")}</span><span>LINK / STABLE</span></div>
+              </header>
+
+              <div className="flex-1 overflow-y-auto px-6 py-7 sm:px-8">
+                {!response && !isLoading && (
+                  <div>
+                    <div className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.24em] text-white/40"><span className="h-px w-8 bg-white/30" /> WHAT DO YOU WANT TO KNOW, VERIFY OR MAKE?</div>
+                    <div className="grid gap-3">
+                      {prompts.map((prompt, index) => (
+                        <button key={prompt.label} type="button" onClick={() => void ask(prompt.query)} className="group flex items-center justify-between border border-white/10 bg-white/[0.02] px-4 py-4 text-left transition-colors hover:border-cyan-100/50 hover:bg-white/[0.06]">
+                          <span><span className="mr-4 font-mono text-[10px] text-white/25">0{index + 1}</span><span className="font-mono text-xs tracking-[0.16em] text-white/75 group-hover:text-white">{prompt.label}</span><span className="mt-2 block pl-8 text-xs font-light text-white/40">{prompt.query}</span></span>
+                          <ArrowUpRight size={16} className="shrink-0 text-white/30 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-cyan-100" />
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-10 border-y border-white/10 py-5"><div className="font-mono text-[10px] tracking-[0.25em] text-white/35">SYSTEM PRINCIPLE</div><p className="mt-3 text-sm font-light leading-relaxed text-white/65">少说空话，用作品说话。关于程福的判断，会回到真实作品与页面证据。</p></div>
+                  </div>
+                )}
+
+                {isLoading && (
+                  <div className="flex min-h-[260px] flex-col items-center justify-center text-center"><div className="relative flex h-20 w-20 items-center justify-center border border-white/20 text-cyan-100"><Crosshair size={31} strokeWidth={1} /><span className="absolute inset-3 animate-ping border border-cyan-100/30" /></div><div className="mt-7 font-mono text-[10px] tracking-[0.3em] text-white/45">READING THE FIELD</div><div className="mt-3 flex gap-2"><span className="h-1 w-1 animate-pulse bg-white/80" /><span className="h-1 w-1 animate-pulse bg-white/60 [animation-delay:200ms]" /><span className="h-1 w-1 animate-pulse bg-white/40 [animation-delay:400ms]" /></div></div>
+                )}
+
+                {response && !isLoading && (
+                  <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+                    <div className="flex items-center justify-between border-b border-white/10 pb-4"><div className="font-mono text-[10px] tracking-[0.24em] text-cyan-100/75">MODE / {response.mode}</div><button type="button" onClick={copyAnswer} className="flex items-center gap-2 font-mono text-[9px] tracking-[0.18em] text-white/40 transition-colors hover:text-white">{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "COPIED" : "COPY"}</button></div>
+                    <p className="mt-7 whitespace-pre-wrap text-[15px] font-light leading-[1.9] text-white/85">{response.text}</p>
+                    {response.evidence.length > 0 && <div className="mt-9 border-y border-white/10 py-5"><div className="font-mono text-[10px] tracking-[0.24em] text-white/35">EVIDENCE LOCKED</div><div className="mt-4 flex flex-col gap-2">{response.evidence.map((item, index) => <a key={item.href} href={item.href} onClick={() => setIsOpen(false)} className="group flex items-center justify-between border border-white/10 px-3 py-3 transition-colors hover:border-cyan-100/50 hover:bg-white/[0.05]"><span><span className="mr-3 font-mono text-[9px] text-white/25">0{index + 1}</span><span className="font-mono text-[10px] tracking-[0.14em] text-white/70 group-hover:text-white">{item.label}</span><span className="mt-1 block pl-7 text-[10px] text-white/35">{item.detail}</span></span><ArrowUpRight size={14} className="text-white/30 group-hover:text-cyan-100" /></a>)}</div></div>}
+                    <button type="button" onClick={() => setResponse(null)} className="mt-8 border-b border-white/25 pb-1 font-mono text-[10px] tracking-[0.2em] text-white/50 transition-colors hover:border-white hover:text-white">ASK ANOTHER QUESTION</button>
+                  </motion.div>
+                )}
               </div>
-            </form>
+
+              <div className="border-t border-white/10 p-5 sm:p-7"><form onSubmit={submit} className="flex items-center border border-white/20 bg-white/[0.03] p-1.5 focus-within:border-cyan-100/65"><Sparkles size={16} className="mx-3 shrink-0 text-white/45" /><input autoFocus value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask anything. Verify something. Make something." className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm font-light tracking-wide text-white outline-none placeholder:text-white/30" /><button type="submit" aria-label="Send question" disabled={!input.trim() || isLoading} className="flex h-10 w-10 shrink-0 items-center justify-center bg-white text-black transition-colors hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-30"><Send size={15} /></button></form><div className="mt-3 flex items-center justify-between font-mono text-[9px] tracking-[0.18em] text-white/30"><span>GENERAL KNOWLEDGE / CF EVIDENCE / OUTPUT</span><span>ESC CLOSE</span></div></div>
+            </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>
