@@ -30,6 +30,7 @@ type StructuredAnswer = {
 const systemPrompt = `
 You are CF-OS, the personal intelligence system inside Chengfu's portfolio.
 You can answer any general question: coding, science, product thinking, writing, learning, and creative work.
+Respond in Simplified Chinese by default. Match the user language only when they explicitly ask for another language.
 You also know Chengfu and must answer personal questions only from the verified portfolio context below.
 Never invent Chengfu's employers, awards, clients, metrics, or experience.
 Be direct, useful, and specific. Avoid generic cyberpunk filler, empty praise, and long disclaimers.
@@ -50,6 +51,13 @@ VERIFIED CHENGFU CONTEXT:
 - The website is the evidence. Do not claim unverified professional titles or quantitative results.
 `;
 
+
+function localizedProviderError(status: number): string {
+  if (status === 401) return "DeepSeek 密钥无效。请在 Netlify 更新 DEEPSEEK_API_KEY，并重新触发生产部署。";
+  if (status === 402) return "DeepSeek 账户余额不足，请检查 API 账户余额或可用额度。";
+  if (status === 429) return "DeepSeek 请求过于频繁，请稍后再试。";
+  return `AI 服务暂时不可用（${status}）。请稍后重试。`;
+}
 function parseStructuredAnswer(raw: string): StructuredAnswer {
   try {
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim();
@@ -66,7 +74,7 @@ function parseStructuredAnswer(raw: string): StructuredAnswer {
 
 export async function POST(req: Request) {
   if (!process.env.DEEPSEEK_API_KEY) {
-    return Response.json({ error: "AI assistant is not configured for this deployment." }, { status: 503 });
+    return Response.json({ error: "AI 助手尚未配置。请在 Netlify 设置 DEEPSEEK_API_KEY。" }, { status: 503 });
   }
 
   try {
@@ -79,7 +87,7 @@ export async function POST(req: Request) {
     );
 
     if (messages.length === 0) {
-      return Response.json({ error: "Please provide a question." }, { status: 400 });
+      return Response.json({ error: "请输入问题。" }, { status: 400 });
     }
 
     const response = await fetch("https://api.deepseek.com/chat/completions", {
@@ -100,14 +108,14 @@ export async function POST(req: Request) {
     const payload = (await response.json()) as DeepSeekResponse;
     if (!response.ok) {
       return Response.json(
-        { error: payload.error?.message ?? "DeepSeek did not accept the request." },
+        { error: localizedProviderError(response.status) },
         { status: response.status },
       );
     }
 
     const raw = payload.choices?.[0]?.message?.content?.trim();
     if (!raw) {
-      return Response.json({ error: "DeepSeek returned an empty response." }, { status: 502 });
+      return Response.json({ error: "DeepSeek 返回了空回答，请稍后再试。" }, { status: 502 });
     }
 
     const result = parseStructuredAnswer(raw);
@@ -118,6 +126,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("API ROUTE ERROR:", error);
-    return Response.json({ error: "The AI service is temporarily unavailable." }, { status: 500 });
+    return Response.json({ error: "AI 服务暂时不可用，请稍后再试。" }, { status: 500 });
   }
 }
