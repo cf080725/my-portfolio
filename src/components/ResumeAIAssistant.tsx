@@ -2,13 +2,22 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, Copy, Crosshair, Send, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Send, Sparkles, X } from "lucide-react";
 
 type AssistantMode = "OPEN" | "PROVE" | "MAKE";
 type Evidence = { label: string; href: string; detail: string };
 type AssistantResponse = { text: string; mode: AssistantMode; evidence: Evidence[] };
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+
+const CFLogo = ({ size = 24, className = "" }: { size?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+    <path d="M45 25H25L10 50l15 25h20" stroke="currentColor" strokeWidth="10" strokeLinecap="square" strokeLinejoin="bevel" />
+    <path d="M50 75l25-50h20M65 45h20" stroke="currentColor" strokeWidth="10" strokeLinecap="square" strokeLinejoin="bevel" />
+    <rect x="15" y="10" width="10" height="4" fill="currentColor" opacity=".5" />
+    <rect x="75" y="85" width="10" height="4" fill="currentColor" opacity=".5" />
+  </svg>
+);
 const prompts = [
   { label: "了解程福", query: "程福真正擅长什么？请用真实作品证明。", mode: "PROVE" },
   { label: "验证作品", query: "这个作品集最值得验证的技术和交互能力是什么？", mode: "PROVE" },
@@ -88,7 +97,7 @@ export default function ResumeAIAssistant() {
         whileTap={{ scale: 0.98 }}
       >
         <span className="relative flex h-8 w-8 items-center justify-center border border-white/30 text-cyan-100">
-          <Crosshair size={17} strokeWidth={1.3} />
+          <CFLogo size={17} />
           <span className="absolute right-0 top-0 h-1.5 w-1.5 bg-cyan-200 shadow-[0_0_8px_rgba(165,243,252,0.9)]" />
         </span>
         <span>
@@ -146,7 +155,7 @@ export default function ResumeAIAssistant() {
                 )}
 
                 {isLoading && (
-                  <div className="flex min-h-[260px] flex-col items-center justify-center text-center"><div className="relative flex h-20 w-20 items-center justify-center border border-white/20 text-cyan-100"><Crosshair size={31} strokeWidth={1} /><span className="absolute inset-3 animate-ping border border-cyan-100/30" /></div><div className="mt-7 font-mono text-[10px] tracking-[0.3em] text-white/45">READING THE FIELD</div><div className="mt-3 flex gap-2"><span className="h-1 w-1 animate-pulse bg-white/80" /><span className="h-1 w-1 animate-pulse bg-white/60 [animation-delay:200ms]" /><span className="h-1 w-1 animate-pulse bg-white/40 [animation-delay:400ms]" /></div></div>
+                  <div className="flex min-h-[260px] flex-col items-center justify-center text-center"><div className="relative flex h-20 w-20 items-center justify-center border border-white/20 text-cyan-100"><CFLogo size={31} /><span className="absolute inset-3 animate-ping border border-cyan-100/30" /></div><div className="mt-7 font-mono text-[10px] tracking-[0.3em] text-white/45">READING THE FIELD</div><div className="mt-3 flex gap-2"><span className="h-1 w-1 animate-pulse bg-white/80" /><span className="h-1 w-1 animate-pulse bg-white/60 [animation-delay:200ms]" /><span className="h-1 w-1 animate-pulse bg-white/40 [animation-delay:400ms]" /></div></div>
                 )}
 
                 {response && !isLoading && (
