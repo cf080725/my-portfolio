@@ -67,7 +67,7 @@ const MagneticButton = () => {
             <span className="relative inline-flex rounded-full h-full w-full bg-white/70 group-hover:bg-white transition-colors duration-500"></span>
           </span>
 
-          VIEW PORTFOLIO
+          OPEN RESUME
 
           {/* Elegant Arrow that slides on hover */}
           <span className="ml-2.5 sm:ml-3 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-2">
@@ -181,7 +181,7 @@ export default function PhysicsCanvas() {
   }, []);
 
   return (
-    <div className="relative w-screen h-screen bg-[#030303] overflow-hidden select-none">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#030303] select-none">
       {/* SVG Filter for Liquid Glass Refraction (Desktop Only for GPU optimization) */}
       {isDesktop && (
         <svg className="absolute w-0 h-0" aria-hidden="true">
@@ -233,6 +233,21 @@ export default function PhysicsCanvas() {
         }}
       />
 
+      <div className="pointer-events-none absolute bottom-5 left-4 z-50 max-w-[70vw] font-mono lg:left-28">
+        <div className="text-[9px] tracking-[0.28em] text-white/35">INTERACTION GUIDE</div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] tracking-[0.16em] text-white/65">
+          <span>DRAG LIGHT</span><span>HOLD TO FOCUS</span><span>TAP TO ENTER</span>
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute right-4 top-20 z-50 hidden text-right font-mono sm:block lg:right-8">
+        <div className="text-[9px] tracking-[0.28em] text-white/30">LIVE SYSTEM</div>
+        <div className="mt-3 flex flex-col gap-1 text-[9px] tracking-[0.2em] text-white/55">
+          <span>WEBGL / ACTIVE</span>
+          <span>PHYSICS / READY</span>
+          <span>INPUT / {isDesktop ? "POINTER" : "TOUCH"}</span>
+        </div>
+      </div>
       {/* Layer 4: Cinematic Noise Overlay (Desktop) */}
       <div 
         className="hidden md:block pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-overlay z-30"
@@ -247,6 +262,13 @@ export default function PhysicsCanvas() {
           ENTER THE ABYSS
         </h2>
         <MagneticButton />
+        <Link
+          href="/resume#projects"
+          onClick={() => setHasEntered(true)}
+          className="pointer-events-auto mt-1 border-b border-white/15 pb-1 font-mono text-[9px] tracking-[0.24em] text-white/45 transition-colors hover:border-white/60 hover:text-white sm:text-[10px]"
+        >
+          VIEW PROJECTS
+        </Link>
       </div>
     </div>
   );

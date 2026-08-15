@@ -103,17 +103,18 @@ export default function CyberContact() {
       </ScrollReveal>
 
       {/* Cyber Decryption Interactive List */}
+      <p className="mb-5 font-mono text-[10px] tracking-[0.2em] text-white/40">TAP A ROW TO REVEAL AND COPY</p>
       <div className="flex flex-col">
         <ScrollReveal delay={0.2}>
-          <DecryptText defaultText="WeChat [ENCRYPTED_]" text="cfzwt1116" />
+          <DecryptText defaultText="WeChat [TAP_TO_REVEAL]" text="cfzwt1116" />
         </ScrollReveal>
         
         <ScrollReveal delay={0.3}>
-          <DecryptText defaultText="Phone [ENCRYPTED_]" text="15155011136" />
+          <DecryptText defaultText="Phone [TAP_TO_REVEAL]" text="15155011136" />
         </ScrollReveal>
         
         <ScrollReveal delay={0.4}>
-          <DecryptText defaultText="Email [ENCRYPTED_]" text="cfzwt@qq.com" />
+          <DecryptText defaultText="Email [TAP_TO_REVEAL]" text="cfzwt@qq.com" />
         </ScrollReveal>
       </div>
     </div>

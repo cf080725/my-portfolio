@@ -2,40 +2,18 @@
 
 import ScrollReveal from '@/components/ScrollReveal';
 import HorizontalScrollSection from '@/components/HorizontalScrollSection';
+import ProjectDeck from '@/components/ProjectDeck';
 import GlobalAxisLine from '@/components/GlobalAxisLine';
 import InteractiveImage from "@/components/InteractiveImage";
-import { ArrowUpRight, ArrowLeft } from "lucide-react";
-import Link from 'next/link';
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { hasEnteredFromHome } from '@/lib/store';
 import CyberContact from '@/components/CyberContact';
 import TypedReveal from '@/components/TypedReveal';
 import ResumeAIAssistant from '@/components/ResumeAIAssistant';
 
 export default function Home() {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!hasEnteredFromHome) {
-      router.replace('/');
-    }
-  }, [router]);
 
   return (
     <main className="min-h-screen bg-transparent text-white selection:bg-white/20 overflow-x-hidden relative">
-      
-      {/* Back to Interactive Home Button */}
-      <Link 
-        href="/"
-        className="fixed top-3 left-3 md:top-8 md:left-8 z-50 flex items-center gap-1.5 md:gap-2 px-3 py-1.5 md:px-6 md:py-3 rounded-full border border-white/20 bg-black/60 backdrop-blur-md text-white/80 font-mono text-[11px] md:text-sm tracking-wider md:tracking-widest hover:bg-white hover:text-black hover:scale-105 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
-      >
-        <ArrowLeft size={13} className="md:w-[16px] md:h-[16px]" />
-        BACK TO PHYSICS HOME
-      </Link>
-
-      {/* Global Axis Line with Shooting Star */}
+{/* Global Axis Line with Shooting Star */}
       <GlobalAxisLine />
 
       {/* Hero Section */}
@@ -89,7 +67,7 @@ export default function Home() {
       </section>
 
       {/* 01. Profile */}
-      <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative">
+      <section id="profile" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
           <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
             <span className="block text-xs text-white/40 tracking-[2px] mb-2">01</span>
@@ -126,10 +104,10 @@ export default function Home() {
       </section>
 
       {/* 02. Services (Pinned Horizontal Scroll) */}
-      <HorizontalScrollSection />
+      <div id="services" className="scroll-mt-20"><HorizontalScrollSection /></div>
 
       {/* 03. Experience */}
-      <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative">
+      <section id="experience" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
           <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
             <span className="block text-xs text-white/40 tracking-[2px] mb-2">03</span>
@@ -206,7 +184,7 @@ export default function Home() {
       </section>
 
       {/* 04. Projects */}
-      <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative">
+      <section id="projects" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
           <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
             <span className="block text-xs text-white/40 tracking-[2px] mb-2">04</span>
@@ -214,41 +192,12 @@ export default function Home() {
           </div>
         </div>
         <div className="w-full md:w-3/4 md:pl-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {[
-              { 
-                title: "AI 本地知识库助手", 
-                desc: "基于开源模型与本地知识库构建的垂直领域小工具，重点解决长文本信息提取与碎片化资料检索的效率问题。",
-                tags: ["LLM // RAG", "CODE // PYTHON"] 
-              },
-              { 
-                title: "极简主义技术自留地", 
-                desc: "受够了平台臃肿的广告，于是从零手搓了这个完全由自己掌控的代码空间，极致追求页面加载速度与沉浸式的阅读体验。",
-                tags: ["WEB // NEXT.JS", "STYLE // TAILWIND"]
-              }
-            ].map((proj, i) => (
-              <ScrollReveal key={i} delay={i * 0.1}>
-                <div className="glass-panel p-6 sm:p-8 md:p-10 rounded-xl border border-white/10 bg-white/[0.02] interactive hoverable group flex flex-col justify-between h-full">
-                  <div>
-                    <h3 className="text-xl md:text-2xl font-medium text-white mb-3 group-hover:text-blue-200 transition-colors">
-                      <TypedReveal text={proj.title} delay={100} speed={40} cursorClassName="text-blue-400" />
-                    </h3>
-                    <p className="text-white/60 font-light text-sm md:text-base leading-relaxed mb-6">
-                      <TypedReveal text={proj.desc} delay={300} speed={15} cursorClassName="text-white/40" />
-                    </p>
-                  </div>
-                  <div className="mt-4 flex justify-end opacity-60 md:opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ArrowUpRight className="text-white" size={20} />
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+          <ProjectDeck />
         </div>
       </section>
 
       {/* 05. Honors */}
-      <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative">
+      <section id="honors" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
           <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
             <span className="block text-xs text-white/40 tracking-[2px] mb-2">05</span>
@@ -293,7 +242,7 @@ export default function Home() {
       </section>
 
       {/* 06. Contact */}
-      <section className="flex flex-col md:flex-row px-5 sm:px-12 md:px-32 py-16 md:py-32 relative">
+      <section id="contact" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
           <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
             <span className="block text-xs text-white/40 tracking-[2px] mb-2">06</span>

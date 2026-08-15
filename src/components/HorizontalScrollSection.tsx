@@ -122,14 +122,14 @@ export default function HorizontalScrollSection() {
           onMouseUp={handleMouseUp}
           onMouseMove={handleMouseMove}
           onScroll={handleScroll}
-          className="relative z-10 w-full overflow-x-auto hide-scrollbar flex gap-5 md:gap-8 cursor-grab active:cursor-grabbing pb-4 md:pb-8 touch-pan-x"
+          className="hide-scrollbar relative z-10 flex w-full snap-x snap-mandatory gap-5 overflow-x-auto pb-4 active:cursor-grabbing md:cursor-grab md:gap-8 md:pb-8 touch-pan-x"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
           {services.map((svc, i) => (
             <div 
               key={i} 
               data-hover-image={svc.hoverImage}
-              className="relative w-[82vw] max-w-[340px] md:w-[400px] h-[480px] md:h-[600px] shrink-0 rounded-2xl overflow-hidden group border border-white/10 hover:border-white/30 transition-colors duration-500 interactive"
+              className="interactive group relative h-[480px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/10 transition-colors duration-500 hover:border-white/30 md:h-[600px] md:w-[400px]"
             >
               {/* IMAGE 1: Morning */}
               <div 

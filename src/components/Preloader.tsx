@@ -5,13 +5,7 @@ import { useProgress } from "@react-three/drei";
 import { motion, AnimatePresence } from "framer-motion";
 
 const IMAGES_TO_PRELOAD = [
-  "/sunrise_realistic.png",
-  "/noon_realistic.png",
-  "/sunset_realistic.png",
-  "/coding.png",
-  "/visual_reconstruction.png",
-  "/Snipaste_2026-08-12_20-30-26.png",
-  "/Snipaste_2026-08-12_20-35-35.png"
+  "/sunrise_realistic.png"
 ];
 
 export default function Preloader() {
@@ -73,10 +67,10 @@ export default function Preloader() {
     
     animationFrameId = requestAnimationFrame(animateDisplayProgress);
     
-    // Safety fallback: dismiss preloader after 3.5 seconds maximum
+    // Safety fallback: dismiss preloader on slow mobile networks
     const fallbackTimeout = setTimeout(() => {
       setIsLoaded(true);
-    }, 3500);
+    }, 2400);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
@@ -124,6 +118,13 @@ export default function Preloader() {
               />
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsLoaded(true)}
+            className="absolute bottom-8 right-8 border border-white/20 px-3 py-2 font-mono text-[10px] tracking-[0.2em] text-white/45 transition-colors hover:border-white/60 hover:text-white"
+          >
+            SKIP INTRO
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

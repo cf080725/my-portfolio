@@ -9,6 +9,10 @@ const deepseek = createOpenAI({
 
 export async function POST(req: Request) {
   try {
+    if (!process.env.DEEPSEEK_API_KEY) {
+      return new Response("AI assistant is not configured for this deployment.", { status: 503 });
+    }
+
     const { messages } = await req.json();
 
     const systemPrompt = `
