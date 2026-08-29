@@ -3,6 +3,8 @@
 import ScrollReveal from '@/components/ScrollReveal';
 import HorizontalScrollSection from '@/components/HorizontalScrollSection';
 import ProjectDeck from '@/components/ProjectDeck';
+import DataMatrixProjects from '@/components/DataMatrixProjects';
+import AbyssBackgroundV2 from '@/components/AbyssBackgroundV2';
 import GlobalAxisLine from '@/components/GlobalAxisLine';
 import InteractiveImage from "@/components/InteractiveImage";
 import CyberContact from '@/components/CyberContact';
@@ -13,7 +15,10 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-transparent text-white selection:bg-white/20 overflow-x-hidden relative">
-{/* Global Axis Line with Shooting Star */}
+      {/* 深渊背景系统 V2 */}
+      <AbyssBackgroundV2 />
+
+      {/* Global Axis Line with Shooting Star */}
       <GlobalAxisLine />
 
       {/* Hero Section */}
@@ -184,16 +189,8 @@ export default function Home() {
       </section>
 
       {/* 04. Projects */}
-      <section id="projects" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
-        <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
-          <div className="md:pr-10 md:sticky md:top-[40vh] text-left md:text-right text-2xl md:text-3xl font-extralight tracking-[4px] text-white/80 uppercase">
-            <span className="block text-xs text-white/40 tracking-[2px] mb-2">04</span>
-            Projects
-          </div>
-        </div>
-        <div className="w-full md:w-3/4 md:pl-16">
-          <ProjectDeck />
-        </div>
+      <section id="projects" className="relative scroll-mt-20">
+        <DataMatrixProjects />
       </section>
 
       {/* 05. Honors */}
