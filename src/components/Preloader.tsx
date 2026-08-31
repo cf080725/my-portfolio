@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useProgress } from "@react-three/drei";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const IMAGES_TO_PRELOAD = [
   "/sunrise_realistic.png"
@@ -12,6 +12,39 @@ export default function Preloader() {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const { progress: r3fProgress, active: r3fActive } = useProgress();
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    if (isLoaded) {
+      root.classList.remove("is-preloading");
+      window.dispatchEvent(new CustomEvent("portfolio:preloader-change", {
+        detail: { active: false },
+      }));
+      return;
+    }
+
+    root.classList.add("is-preloading");
+    window.dispatchEvent(new CustomEvent("portfolio:preloader-change", {
+      detail: { active: true },
+    }));
+
+    const dismissOnScrollIntent = (event: WheelEvent | TouchEvent) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setIsLoaded(true);
+    };
+
+    window.addEventListener("wheel", dismissOnScrollIntent, { passive: false, capture: true });
+    window.addEventListener("touchmove", dismissOnScrollIntent, { passive: false, capture: true });
+
+    return () => {
+      root.classList.remove("is-preloading");
+      window.removeEventListener("wheel", dismissOnScrollIntent, { capture: true });
+      window.removeEventListener("touchmove", dismissOnScrollIntent, { capture: true });
+    };
+  }, [isLoaded]);
 
   useEffect(() => {
     let loadedCount = 0;
@@ -84,7 +117,7 @@ export default function Preloader() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, y: "-100%" }}
-          transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: prefersReducedMotion ? 0.1 : 0.7, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0a0a0a] text-white"
         >
           {/* Main Percentage Display */}

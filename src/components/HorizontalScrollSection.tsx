@@ -39,6 +39,8 @@ const IMAGES = {
 export default function HorizontalScrollSection() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const targetScrollLeft = useRef(0);
+  const wheelFrame = useRef<number | null>(null);
 
   // Drag-to-scroll logic
   const isDragging = useRef(false);
@@ -59,6 +61,7 @@ export default function HorizontalScrollSection() {
     const walk = (x - startX.current) * 2;
     if (trackRef.current) {
       trackRef.current.scrollLeft = scrollLeft.current - walk;
+      targetScrollLeft.current = trackRef.current.scrollLeft;
     }
   };
 
@@ -66,6 +69,9 @@ export default function HorizontalScrollSection() {
     if (trackRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = trackRef.current;
       const maxScroll = scrollWidth - clientWidth;
+      if (wheelFrame.current === null) {
+        targetScrollLeft.current = scrollLeft;
+      }
       setScrollProgress(maxScroll > 0 ? scrollLeft / maxScroll : 0);
     }
   };
@@ -75,20 +81,59 @@ export default function HorizontalScrollSection() {
     const track = trackRef.current;
     if (!track) return;
 
+    targetScrollLeft.current = track.scrollLeft;
+
     const handleWheel = (e: WheelEvent) => {
-      // If we can scroll horizontally, prevent vertical scroll and do horizontal scroll
-      const { scrollLeft, scrollWidth, clientWidth } = track;
+      if (window.innerWidth < 768) return;
+
+      const cards = track.querySelectorAll<HTMLElement>(".interactive");
+      const firstCard = cards.item(0)?.getBoundingClientRect();
+      const lastCard = cards.item(cards.length - 1)?.getBoundingClientRect();
+      const isInsideCardBand = firstCard && lastCard
+        && e.clientX >= firstCard.left
+        && e.clientX <= lastCard.right
+        && e.clientY >= firstCard.top
+        && e.clientY <= firstCard.bottom;
+
+      if (!isInsideCardBand) return;
+
+      const { scrollWidth, clientWidth } = track;
       const maxScroll = scrollWidth - clientWidth;
-      
-      // If scrolling down/right and we haven't reached the end OR scrolling up/left and haven't reached the start
-      if ((e.deltaY > 0 && scrollLeft < maxScroll) || (e.deltaY < 0 && scrollLeft > 0)) {
-        e.preventDefault();
-        track.scrollLeft += e.deltaY + e.deltaX;
+      const deltaScale = e.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : e.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? clientWidth
+          : 1;
+      const rawDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const delta = rawDelta * deltaScale;
+      const edgeTolerance = 2;
+      const currentTarget = Math.min(maxScroll, Math.max(0, targetScrollLeft.current));
+      const scrollingPastStart = delta < 0 && currentTarget <= edgeTolerance;
+      const scrollingPastEnd = delta > 0 && currentTarget >= maxScroll - edgeTolerance;
+
+      if (delta === 0 || scrollingPastStart || scrollingPastEnd) {
+        targetScrollLeft.current = track.scrollLeft;
+        return;
       }
+
+      e.preventDefault();
+      e.stopPropagation();
+      targetScrollLeft.current = Math.min(maxScroll, Math.max(0, currentTarget + delta));
+
+      if (wheelFrame.current !== null) return;
+      wheelFrame.current = requestAnimationFrame(() => {
+        track.scrollLeft = targetScrollLeft.current;
+        wheelFrame.current = null;
+      });
     };
 
     track.addEventListener("wheel", handleWheel, { passive: false });
-    return () => track.removeEventListener("wheel", handleWheel);
+    return () => {
+      track.removeEventListener("wheel", handleWheel);
+      if (wheelFrame.current !== null) {
+        cancelAnimationFrame(wheelFrame.current);
+      }
+    };
   }, []);
 
   // Calculate opacities
@@ -116,20 +161,19 @@ export default function HorizontalScrollSection() {
       <div className="w-full md:w-3/4 md:pl-16 relative">
         <div 
           ref={trackRef}
-          data-lenis-prevent="true"
           onMouseDown={handleMouseDown}
           onMouseLeave={handleMouseLeave}
           onMouseUp={handleMouseUp}
           onMouseMove={handleMouseMove}
           onScroll={handleScroll}
-          className="hide-scrollbar relative z-10 flex w-full snap-x snap-mandatory gap-5 overflow-x-auto pb-4 active:cursor-grabbing md:cursor-grab md:gap-8 md:pb-8 touch-pan-x"
-          style={{ WebkitOverflowScrolling: "touch" }}
+          className="services-track hide-scrollbar relative z-10 flex w-full snap-x snap-mandatory gap-5 overflow-x-auto pb-4 active:cursor-grabbing touch-auto md:cursor-grab md:snap-none md:gap-8 md:pb-8"
+          style={{ WebkitOverflowScrolling: "touch", overscrollBehaviorX: "contain" }}
         >
           {services.map((svc, i) => (
             <div 
               key={i} 
               data-hover-image={svc.hoverImage}
-              className="interactive group relative h-[480px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/10 transition-colors duration-500 hover:border-white/30 md:h-[600px] md:w-[400px]"
+              className="interactive group relative h-[480px] w-[var(--service-card-width)] max-w-none shrink-0 snap-center overflow-hidden rounded-2xl border border-white/10 transition-colors duration-500 hover:border-white/30 md:h-[600px]"
             >
               {/* IMAGE 1: Morning */}
               <div 
@@ -183,8 +227,6 @@ export default function HorizontalScrollSection() {
               </div>
             </div>
           ))}
-          {/* Spacer block so the last card can scroll fully to the center/left */}
-          <div className="w-[8vw] shrink-0"></div>
         </div>
 
         {/* Mobile Swipe Hint */}

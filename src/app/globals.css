@@ -27,6 +27,11 @@ html, body {
   touch-action: manipulation;
 }
 
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -42,6 +47,22 @@ body {
 * {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.services-track {
+  --service-card-width: min(82vw, 340px);
+  padding-inline: max(0px, calc(50% - (var(--service-card-width) / 2)));
+  scroll-padding-inline: max(0px, calc(50% - (var(--service-card-width) / 2)));
+}
+
+@media (min-width: 768px) {
+  .services-track {
+    --service-card-width: 400px;
+    padding-inline-start: 48px;
+    padding-inline-end: max(0px, calc(50% - (var(--service-card-width) / 2)));
+    scroll-padding-inline-start: 48px;
+    scroll-padding-inline-end: max(0px, calc(50% - (var(--service-card-width) / 2)));
+  }
 }
 
 .glass-panel {
