@@ -57,19 +57,19 @@ function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
     
     const lastRippleTime = ripples.current.length > 0 ? ripples.current[ripples.current.length - 1].time : 0;
     
-    if (speed > 1.2 && time - lastRippleTime > 0.15) { 
+    if (speed > 0.12 && time - lastRippleTime > 0.08) { 
       ripples.current.push({
         x: mouseWorldX,
         y: mouseWorldY,
         time: time,
-        strength: Math.min(speed * 0.3, 1.5)
+        strength: Math.min(Math.max(speed * 0.6, 0.45), 2.0)
       });
-      if (ripples.current.length > 20) {
+      if (ripples.current.length > 30) {
         ripples.current.shift();
       }
-      lastMouse.current.x = mouseWorldX;
-      lastMouse.current.y = mouseWorldY;
     }
+    lastMouse.current.x = mouseWorldX;
+    lastMouse.current.y = mouseWorldY;
 
     ripples.current = ripples.current.filter(r => time - r.time < 3.0);
 
