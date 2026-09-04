@@ -33,17 +33,31 @@ export default function ProjectDeck() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
         {projects.map((project, index) => (
           <ScrollReveal key={project.title} delay={index * 0.1}>
-            <button type="button" onClick={() => setSelected(project)} className="glass-panel group flex h-full min-h-[310px] w-full flex-col justify-between rounded-xl border border-white/10 bg-white/[0.02] p-6 text-left transition-all duration-500 hover:border-white/30 hover:bg-white/[0.06] sm:p-8 md:p-10">
+            <button 
+              type="button" 
+              onClick={() => setSelected(project)} 
+              className="group flex h-full min-h-[290px] w-full flex-col justify-between border-t border-white/15 pt-8 pb-6 px-1 text-left transition-all duration-400 ease-out hover:-translate-y-2 hover:border-white/40"
+            >
               <span>
-                <span className="mb-8 flex items-center justify-between font-mono text-[10px] tracking-[0.25em] text-white/40">
+                <span className="mb-6 flex items-center justify-between font-mono text-[10px] tracking-[0.25em] text-white/40 group-hover:text-white/70 transition-colors">
                   <span>{String(index + 1).padStart(2, "0")} / CASE FILE</span>
-                  <ArrowUpRight size={17} className="text-white/40 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white" />
+                  <ArrowUpRight size={17} className="text-white/40 transition-transform duration-400 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white" />
                 </span>
                 <span className="mb-3 block font-mono text-[10px] tracking-[0.22em] text-white/45">{project.eyebrow}</span>
-                <span className="block text-xl font-medium tracking-wide text-white sm:text-2xl"><TypedReveal text={project.title} delay={100} speed={35} cursorClassName="text-white/60" /></span>
-                <span className="mt-4 block text-sm font-light leading-relaxed text-white/55 md:text-base">{project.desc}</span>
+                <span className="block text-xl font-medium tracking-wide text-white transition-colors duration-400 group-hover:text-white sm:text-2xl">
+                  <TypedReveal text={project.title} delay={100} speed={35} cursorClassName="text-white/60" />
+                </span>
+                <span className="mt-4 block text-sm font-light leading-relaxed text-white/55 transition-colors duration-400 group-hover:text-white/80 md:text-base">
+                  {project.desc}
+                </span>
               </span>
-              <span className="mt-8 flex flex-wrap gap-2">{project.tags.map((tag) => <span key={tag} className="border border-white/10 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-white/45">{tag}</span>)}</span>
+              <span className="mt-8 flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <span key={tag} className="border border-white/10 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-white/45 group-hover:border-white/20 group-hover:text-white/70 transition-colors">
+                    {tag}
+                  </span>
+                ))}
+              </span>
             </button>
           </ScrollReveal>
         ))}

@@ -76,9 +76,9 @@ export default function Home() {
         </div>
         <div className="w-full md:w-3/4 md:pl-16">
           <ScrollReveal>
-            <div className="glass-panel p-6 sm:p-10 md:p-12 rounded-xl interactive hoverable flex flex-col gap-8 items-start border border-white/10 bg-white/[0.02]">
+            <div className="group transition-transform duration-400 ease-out hover:-translate-y-2 flex flex-col gap-8 items-start py-2">
               <div>
-                <p className="text-white/80 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8">
+                <p className="text-white/85 text-base sm:text-lg md:text-xl font-light leading-relaxed mb-8 tracking-wide transition-colors duration-400 group-hover:text-white">
                   我是一名游走在代码与影像之间的创作者。<br /><br />
                   性格慢热，却因此拥有了极致专注与抗噪的能力。无论是沉浸在终端敲击 Python 脚本，还是在非线性剪辑时间线上死磕每一帧画面，我始终致力于一件事：将冰冷枯燥的底层逻辑，转化为极具人文温度的视觉与交互体验。
                 </p>
@@ -90,8 +90,8 @@ export default function Home() {
                     "DESIGN // MOTION · UI/UX", 
                     "CORE // MINIMALISM · LOGIC"
                   ].map((tag) => (
-                    <div key={tag} className="inline-flex items-center px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:border-white/30 transition-all duration-300 group">
-                      <span className="text-[10px] text-white/60 tracking-[0.15em] sm:tracking-[0.2em] font-mono mt-[1px] group-hover:text-white/90 transition-colors">
+                    <div key={tag} className="inline-flex items-center px-3 py-1.5 rounded-full border border-white/15 bg-transparent hover:border-white/40 transition-all duration-300">
+                      <span className="text-[10px] text-white/60 tracking-[0.15em] sm:tracking-[0.2em] font-mono mt-[1px] hover:text-white transition-colors">
                         {tag}
                       </span>
                     </div>
@@ -154,19 +154,19 @@ export default function Home() {
                       <div className="w-1.5 h-1.5 bg-white/50 rounded-full group-hover:bg-orange-400 group-hover:shadow-[0_0_10px_#f97316] transition-all"></div>
                     </div>
                     
-                    {/* Content */}
-                    <div className="glass-panel p-5 sm:p-7 md:p-8 rounded-xl border border-white/10 bg-white/[0.02] group-hover:bg-white/5 group-hover:border-white/20 transition-all duration-500 relative overflow-hidden">
+                    {/* Content: 彻底移除背景大框，接触后文字轻灵平滑上浮 */}
+                    <div className="transition-transform duration-400 ease-out group-hover:-translate-y-2 py-3 pl-2 pr-4 border-b border-white/10 last:border-b-0 pb-10 mb-8">
                       <span className="text-[11px] md:text-xs tracking-[0.2em] text-orange-400/80 mb-2 block font-mono">{exp.date}</span>
-                      <h4 className="text-xl md:text-2xl font-medium text-white mb-3 tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-orange-200 transition-all">
+                      <h4 className="text-xl md:text-2xl font-medium text-white mb-3 tracking-wide group-hover:text-white transition-colors">
                         <TypedReveal text={exp.title} delay={100} speed={40} cursorClassName="text-orange-400" />
                       </h4>
-                      <p className="text-white/60 font-light text-sm md:text-base leading-relaxed relative z-10 mb-5">
+                      <p className="text-white/65 font-light text-sm md:text-base leading-relaxed relative z-10 mb-5 transition-colors duration-400 group-hover:text-white/85">
                         <TypedReveal text={exp.desc} delay={300} speed={15} cursorClassName="text-white/40" />
                       </p>
                       
                       <div className="flex flex-wrap gap-2 relative z-10">
                         {exp.tags.map(tag => (
-                          <div key={tag} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/10 bg-white/5 hover:border-orange-500/30 transition-all duration-300 group/tag">
+                          <div key={tag} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/10 bg-transparent hover:border-orange-500/40 transition-all duration-300 group/tag">
                             <div className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse shadow-[0_0_8px_rgba(249,115,22,0.5)]"></div>
                             <span className="text-[9px] sm:text-[10px] text-white/50 tracking-[0.15em] font-mono group-hover/tag:text-orange-200/90 transition-colors">
                               {tag}
@@ -233,14 +233,16 @@ export default function Home() {
         </div>
         <div className="w-full md:w-3/4 md:pl-16">
           <ScrollReveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8 mb-12 md:mb-16">
-              <div className="glass-panel p-6 md:p-8 rounded-xl border border-white/10 bg-white/[0.02] text-center hoverable">
-                <div className="text-3xl md:text-4xl mb-3">📜</div>
-                <div className="text-white font-medium text-base md:text-lg">AI应用开发基础证书</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-12 mb-12 md:mb-16">
+              <div className="group border-t border-white/15 pt-6 text-left transition-transform duration-400 ease-out hover:-translate-y-2">
+                <div className="text-2xl md:text-3xl mb-3">📜</div>
+                <div className="text-white font-medium text-base md:text-lg tracking-wide group-hover:text-white transition-colors">AI应用开发基础证书</div>
+                <span className="font-mono text-[10px] text-white/40 tracking-widest mt-1 block">CERTIFIED APPLIED AI DEVELOPER</span>
               </div>
-              <div className="glass-panel p-6 md:p-8 rounded-xl border border-white/10 bg-white/[0.02] text-center hoverable">
-                <div className="text-3xl md:text-4xl mb-3">🏅</div>
-                <div className="text-white font-medium text-base md:text-lg">PPT设计比赛 优秀奖</div>
+              <div className="group border-t border-white/15 pt-6 text-left transition-transform duration-400 ease-out hover:-translate-y-2">
+                <div className="text-2xl md:text-3xl mb-3">🏅</div>
+                <div className="text-white font-medium text-base md:text-lg tracking-wide group-hover:text-white transition-colors">PPT设计比赛 优秀奖</div>
+                <span className="font-mono text-[10px] text-white/40 tracking-widest mt-1 block">FIRST-CLASS VISUAL PRESENTATION</span>
               </div>
             </div>
             
