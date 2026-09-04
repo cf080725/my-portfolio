@@ -179,8 +179,6 @@ export default function CustomCursor() {
           }}
           style={{
             borderRadius: "9999px",
-            backdropFilter: isRingDissolved ? "none" : "blur(2px)",
-            WebkitBackdropFilter: isRingDissolved ? "none" : "blur(2px)",
           }}
         />
       )}
