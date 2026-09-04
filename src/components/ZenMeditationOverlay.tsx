@@ -69,47 +69,48 @@ export default function ZenMeditationOverlay() {
             className="pointer-events-none fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black/45 backdrop-blur-[2px]"
             aria-hidden="true"
           >
-            {/* Monumental Ethereal Typography (物格知至 · 知行合一) */}
+            {/* Monumental Ethereal Typography: 东方艺术馆式 · 错落竖排碑帖 */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ 
                 opacity: 1, 
                 y: 0,
-                scale: [0.98, 1.015, 0.98],
+                scale: [0.985, 1.012, 0.985],
               }}
               transition={{ 
-                opacity: { duration: 1.2, ease: "easeOut" },
-                y: { duration: 1.2, ease: "easeOut" },
-                scale: { duration: 8, repeat: Infinity, ease: "easeInOut" }
+                opacity: { duration: 1.4, ease: "easeOut" },
+                y: { duration: 1.4, ease: "easeOut" },
+                scale: { duration: 9, repeat: Infinity, ease: "easeInOut" }
               }}
-              className="relative flex flex-col items-center justify-center select-none text-center px-4"
+              className="relative flex flex-col items-center justify-center select-none px-6"
             >
-              {/* Primary Monumental Phrase */}
-              <h2 className="text-[clamp(2.5rem,8.5vw,7.5rem)] font-extralight tracking-[0.2em] sm:tracking-[0.3em] text-white/90 leading-[1.05] drop-shadow-[0_0_35px_rgba(255,255,255,0.2)] ml-[0.2em] sm:ml-[0.3em]">
-                物格知至
-              </h2>
-
-              {/* Philosophical Culmination */}
-              <h3 
-                className="text-[clamp(2.5rem,8.5vw,7.5rem)] font-thin tracking-[0.2em] sm:tracking-[0.3em] text-transparent leading-[1.05] mt-1 sm:mt-3 ml-[0.2em] sm:ml-[0.3em]"
-                style={{
-                  WebkitTextStroke: "1px rgba(255, 255, 255, 0.4)",
-                  textShadow: "0 0 40px rgba(255, 255, 255, 0.15)"
-                }}
-              >
-                知行合一
-              </h3>
-
-              {/* Editorial Monospace Annotation */}
-              <div className="mt-8 sm:mt-12 flex flex-col items-center gap-2.5">
-                <div className="flex items-center gap-3">
-                  <span className="h-[1px] w-6 sm:w-10 bg-white/20" />
-                  <span className="font-mono text-[9px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.5em] text-white/45 uppercase ml-[0.35em]">
-                    TRUE INVESTIGATION LEADS TO ACTION
-                  </span>
-                  <span className="h-[1px] w-6 sm:w-10 bg-white/20" />
+              {/* Vertical Calligraphic Columns (从右至左阅读，错落跌宕) */}
+              <div className="flex flex-row items-start justify-center gap-12 sm:gap-20">
+                {/* Left Column: 知行合一 (从/虚 - 位置整体下沉 40px，透明度 45%，墨色空灵) */}
+                <div 
+                  className="[writing-mode:vertical-rl] [text-orientation:upright] text-[clamp(2.4rem,5.2vw,4.4rem)] font-thin tracking-[0.45em] sm:tracking-[0.6em] text-white/45 leading-none pt-12 sm:pt-16 drop-shadow-[0_0_25px_rgba(255,255,255,0.12)]"
+                >
+                  知行合一
                 </div>
-                <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.3em] text-white/25 uppercase mt-1">
+
+                {/* Right Column: 物格知至 (主/实 - 高位挺立，极细白 90%，温润透光) */}
+                <h2 
+                  className="[writing-mode:vertical-rl] [text-orientation:upright] text-[clamp(2.8rem,6.2vw,5.2rem)] font-extralight tracking-[0.45em] sm:tracking-[0.6em] text-white/90 leading-none drop-shadow-[0_0_40px_rgba(255,255,255,0.25)]"
+                >
+                  物格知至
+                </h2>
+              </div>
+
+              {/* Editorial Monospace Annotation (当代极简展签) */}
+              <div className="mt-14 sm:mt-20 flex flex-col items-center gap-3">
+                <div className="flex items-center gap-3.5">
+                  <span className="h-[1px] w-8 sm:w-12 bg-white/20" />
+                  <span className="font-mono text-[9px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.45em] text-white/45 uppercase ml-[0.35em]">
+                    INVESTIGATE PHENOMENA · UNIFY KNOWLEDGE & ACTION
+                  </span>
+                  <span className="h-[1px] w-8 sm:w-12 bg-white/20" />
+                </div>
+                <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.3em] text-white/25 uppercase">
                   // MOVE POINTER TO AWAKEN
                 </span>
               </div>
