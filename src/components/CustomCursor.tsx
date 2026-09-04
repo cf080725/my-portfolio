@@ -173,9 +173,9 @@ export default function CustomCursor() {
           }}
           transition={{
             type: "spring",
-            stiffness: 300,
-            damping: 24,
-            mass: 0.3,
+            stiffness: 150,
+            damping: 15,
+            mass: 0.52,
           }}
           style={{
             borderRadius: "9999px",

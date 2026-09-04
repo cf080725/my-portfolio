@@ -69,29 +69,50 @@ export default function ZenMeditationOverlay() {
             className="pointer-events-none fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black/45 backdrop-blur-[2px]"
             aria-hidden="true"
           >
-            {/* Pulsing Ethereal Core */}
+            {/* Monumental Ethereal Typography (物格知至 · 知行合一) */}
             <motion.div
-              animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.7, 0.35] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/20 shadow-[0_0_50px_rgba(255,255,255,0.08)]"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ 
+                opacity: 1, 
+                y: 0,
+                scale: [0.98, 1.015, 0.98],
+              }}
+              transition={{ 
+                opacity: { duration: 1.2, ease: "easeOut" },
+                y: { duration: 1.2, ease: "easeOut" },
+                scale: { duration: 8, repeat: Infinity, ease: "easeInOut" }
+              }}
+              className="relative flex flex-col items-center justify-center select-none text-center px-4"
             >
-              <div className="h-2 w-2 rounded-full bg-white/80 shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
-              <div className="absolute inset-2 rounded-full border border-dashed border-white/15 animate-spin [animation-duration:30s]" />
-            </motion.div>
+              {/* Primary Monumental Phrase */}
+              <h2 className="text-[clamp(2.5rem,8.5vw,7.5rem)] font-extralight tracking-[0.2em] sm:tracking-[0.3em] text-white/90 leading-[1.05] drop-shadow-[0_0_35px_rgba(255,255,255,0.2)] ml-[0.2em] sm:ml-[0.3em]">
+                物格知至
+              </h2>
 
-            {/* Subtle Poetic Text */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 1 }}
-              className="mt-6 flex flex-col items-center gap-2 text-center"
-            >
-              <span className="font-mono text-[10px] tracking-[0.45em] text-white/50">
-                静水流深 · 虚怀若谷
-              </span>
-              <span className="font-mono text-[8px] tracking-[0.25em] text-white/25">
-                // MOVE CURSOR TO AWAKEN
-              </span>
+              {/* Philosophical Culmination */}
+              <h3 
+                className="text-[clamp(2.5rem,8.5vw,7.5rem)] font-thin tracking-[0.2em] sm:tracking-[0.3em] text-transparent leading-[1.05] mt-1 sm:mt-3 ml-[0.2em] sm:ml-[0.3em]"
+                style={{
+                  WebkitTextStroke: "1px rgba(255, 255, 255, 0.4)",
+                  textShadow: "0 0 40px rgba(255, 255, 255, 0.15)"
+                }}
+              >
+                知行合一
+              </h3>
+
+              {/* Editorial Monospace Annotation */}
+              <div className="mt-8 sm:mt-12 flex flex-col items-center gap-2.5">
+                <div className="flex items-center gap-3">
+                  <span className="h-[1px] w-6 sm:w-10 bg-white/20" />
+                  <span className="font-mono text-[9px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.5em] text-white/45 uppercase ml-[0.35em]">
+                    TRUE INVESTIGATION LEADS TO ACTION
+                  </span>
+                  <span className="h-[1px] w-6 sm:w-10 bg-white/20" />
+                </div>
+                <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.3em] text-white/25 uppercase mt-1">
+                  // MOVE POINTER TO AWAKEN
+                </span>
+              </div>
             </motion.div>
           </motion.div>
         )}
