@@ -16,6 +16,16 @@ export default function CursorFollower() {
     const handleMouseMove = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
+
+      const target = e.target as HTMLElement | null;
+      const glass = target?.closest?.(".glass-panel") as HTMLElement | null;
+      if (glass) {
+        const rect = glass.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        glass.style.setProperty("--mouse-x", `${x}px`);
+        glass.style.setProperty("--mouse-y", `${y}px`);
+      }
     };
 
     const handleMouseOver = (e: MouseEvent) => {

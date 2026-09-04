@@ -7,6 +7,7 @@ import CustomCursor from "@/components/CustomCursor";
 import Scene from "@/components/Scene";
 import CursorFollower from "@/components/CursorFollower";
 import Preloader from "@/components/Preloader";
+import FilmGrain from "@/components/FilmGrain";
 import NavigationRail from "@/components/NavigationRail";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -28,6 +29,7 @@ export default function RootLayout({
         <link rel="preload" as="font" href="/font.ttf" type="font/ttf" crossOrigin="anonymous" />
       </head>
       <body className={inter.className}>
+        <FilmGrain />
         <Preloader />
         <CustomCursor />
         <CursorFollower />

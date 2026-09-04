@@ -121,12 +121,12 @@ function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
     <mesh ref={meshRef}>
       <planeGeometry ref={geometryRef} args={[120, 120, gridX, gridY]} />
       <meshPhysicalMaterial 
-        color="#0a0a0a"
-        metalness={0.9}
-        roughness={0.15}
+        color="#070709"
+        metalness={0.88}
+        roughness={0.22}
         clearcoat={1.0}
-        clearcoatRoughness={0.0}
-        envMapIntensity={2.0}
+        clearcoatRoughness={0.08}
+        envMapIntensity={2.2}
       />
     </mesh>
   );
@@ -201,10 +201,10 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
           <MeshTransmissionMaterial 
             backside 
             thickness={2} 
-            roughness={0.05} 
+            roughness={0.06} 
             transmission={1} 
-            ior={1.2} 
-            chromaticAberration={0.03}
+            ior={1.28} 
+            chromaticAberration={0.045}
             color="#ffffff" 
           />
         </Text>
