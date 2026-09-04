@@ -8,6 +8,7 @@ import Scene from "@/components/Scene";
 import CursorFollower from "@/components/CursorFollower";
 import Preloader from "@/components/Preloader";
 import FilmGrain from "@/components/FilmGrain";
+import ZenMeditationOverlay from "@/components/ZenMeditationOverlay";
 import NavigationRail from "@/components/NavigationRail";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -30,6 +31,7 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <FilmGrain />
+        <ZenMeditationOverlay />
         <Preloader />
         <CustomCursor />
         <CursorFollower />

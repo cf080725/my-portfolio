@@ -183,6 +183,33 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Editorial Breathing Space & Meteor Runway */}
+      <section className="relative flex flex-col px-5 py-20 sm:px-12 md:flex-row md:px-32 md:py-32 pointer-events-none select-none" aria-hidden="true">
+        <div className="w-full md:w-1/4 relative hidden md:block">
+          <div className="md:pr-10 text-right font-mono text-[9px] tracking-[0.3em] text-white/25 uppercase">
+            // INTERLUDE
+          </div>
+        </div>
+        <div className="w-full md:w-3/4 md:pl-16 flex flex-col justify-center">
+          <ScrollReveal delay={0.1}>
+            <p className="font-mono text-[10px] sm:text-xs tracking-[0.35em] text-white/35 uppercase mb-4">
+              [ PHILOSOPHY & RUNTIME ]
+            </p>
+            <blockquote className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extralight tracking-tight text-white/85 leading-snug max-w-[24ch]">
+              “ 格物以穷其理，<br />
+              <span className="text-white/40 font-thin">明心以达其道。</span> ”
+            </blockquote>
+            <div className="mt-8 flex items-center gap-6 font-mono text-[9px] tracking-[0.25em] text-white/30">
+              <span>LAT: 39°54&apos;N</span>
+              <span className="h-2 w-px bg-white/15" />
+              <span>LON: 116°23&apos;E</span>
+              <span className="h-2 w-px bg-white/15" />
+              <span>CORE: STABLE</span>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
       {/* 04. Projects */}
       <section id="projects" className="relative flex scroll-mt-20 flex-col px-5 py-16 sm:px-12 md:flex-row md:px-32 md:py-32">
         <div className="w-full md:w-1/4 pb-6 md:pb-0 relative">
