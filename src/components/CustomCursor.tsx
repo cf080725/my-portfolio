@@ -75,24 +75,63 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* 1. Pure Minimalist Light Core (No Crosshair) */}
+      {/* 1. Micro Black Hole Event Horizon & Accretion Halo (若隐若现 8%~22% 向心微吸积) */}
+      {!isTypingText && (
+        <motion.div
+          className="fixed top-0 left-0 pointer-events-none z-[99997]"
+          animate={{
+            x: mousePosition.x - 12,
+            y: mousePosition.y - 12,
+            scale: isHovering ? 0 : (isMouseDown ? 0.85 : 1),
+            opacity: isHovering ? 0 : 1,
+          }}
+          transition={{ type: "spring", stiffness: 450, damping: 28, mass: 0.15 }}
+          style={{ width: 24, height: 24 }}
+        >
+          {/* Breathing Accretion Photon Halo */}
+          <motion.div
+            className="absolute inset-0 rounded-full"
+            animate={{
+              scale: [1.15, 0.88, 1.15],
+              opacity: [0.08, 0.22, 0.08],
+              rotate: [0, 180, 360],
+            }}
+            transition={{
+              duration: 4.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{
+              background:
+                "radial-gradient(circle, transparent 36%, rgba(255, 255, 255, 0.18) 56%, rgba(255, 255, 255, 0.04) 75%, transparent 92%)",
+            }}
+          />
+
+          {/* Event Horizon Shadow Void (事件视界微暗晕 12px) */}
+          <div
+            className="absolute inset-[6px] rounded-full bg-black/80 border border-white/10 shadow-[inset_0_0_4px_rgba(0,0,0,0.95),0_0_6px_rgba(0,0,0,0.7)]"
+          />
+        </motion.div>
+      )}
+
+      {/* 2. Pure Singularity Light Core (5px 奇点微芒) */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[99999] mix-blend-difference"
         animate={{
-          x: mousePosition.x - (isTypingText ? 1 : 3),
-          y: mousePosition.y - (isTypingText ? 12 : 3),
-          width: isTypingText ? 2 : 6,
-          height: isTypingText ? 24 : 6,
+          x: mousePosition.x - (isTypingText ? 1 : 2.5),
+          y: mousePosition.y - (isTypingText ? 12 : 2.5),
+          width: isTypingText ? 2 : 5,
+          height: isTypingText ? 24 : 5,
           borderRadius: isTypingText ? 1 : 9999,
           opacity: 1,
-          scale: isMouseDown ? 0.8 : (isHovering ? 0.5 : 1),
+          scale: isMouseDown ? 0.8 : (isHovering ? 0.6 : 1),
         }}
         transition={{ type: "spring", stiffness: 500, damping: 30, mass: 0.1 }}
       >
-        <div className="h-full w-full rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
+        <div className="h-full w-full rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.95)]" />
       </motion.div>
 
-      {/* 2. Ethereal Circular Dewdrop Lens (Permanent Perfect Circle, Ultra-fine 1px Border) */}
+      {/* 3. Ethereal Circular Dewdrop Lens (Permanent Perfect Circle, Ultra-fine 1px Border) */}
       {!isTypingText && (
         <motion.div
           className="fixed top-0 left-0 pointer-events-none z-[99998] flex items-center justify-center mix-blend-difference"
