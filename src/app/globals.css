@@ -16,9 +16,13 @@
   --color-accent: var(--accent);
 }
 
-@media (hover: hover) and (pointer: fine) {
+* {
+  cursor: none !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
   * {
-    cursor: none !important;
+    cursor: auto !important;
   }
 }
 
