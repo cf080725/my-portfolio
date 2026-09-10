@@ -1,7 +1,7 @@
 param(
     [int]$Port = 3000,
     [string]$RootDir = "",
-    [string]$OpenPath = "resume/"
+    [string]$OpenPath = ""
 )
 
 $ErrorActionPreference = "Continue"

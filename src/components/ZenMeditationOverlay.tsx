@@ -33,7 +33,7 @@ export default function ZenMeditationOverlay() {
       }
 
       timeoutRef.current = setTimeout(() => {
-        setIsIdle(true);
+        if (!document.documentElement.classList.contains("is-preloading")) setIsIdle(true);
       }, IDLE_DELAY_MS);
     };
 
@@ -41,10 +41,11 @@ export default function ZenMeditationOverlay() {
     window.addEventListener("scroll", resetTimer, { passive: true });
     window.addEventListener("keydown", resetTimer, { passive: true });
     window.addEventListener("touchstart", resetTimer, { passive: true });
+    window.addEventListener("portfolio:preloader-change", resetTimer);
 
     // Initial timer
     timeoutRef.current = setTimeout(() => {
-      setIsIdle(true);
+      if (!document.documentElement.classList.contains("is-preloading")) setIsIdle(true);
     }, IDLE_DELAY_MS);
 
     return () => {
@@ -53,6 +54,7 @@ export default function ZenMeditationOverlay() {
       window.removeEventListener("scroll", resetTimer);
       window.removeEventListener("keydown", resetTimer);
       window.removeEventListener("touchstart", resetTimer);
+      window.removeEventListener("portfolio:preloader-change", resetTimer);
     };
   }, [isIdle]);
 
@@ -111,7 +113,7 @@ export default function ZenMeditationOverlay() {
                   <span className="h-[1px] w-8 sm:w-12 bg-white/20" />
                 </div>
                 <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.3em] text-white/25 uppercase">
-                  // MOVE POINTER TO AWAKEN
+                  {"// MOVE POINTER TO AWAKEN"}
                 </span>
               </div>
             </motion.div>

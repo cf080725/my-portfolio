@@ -1,9 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Text, Environment, MeshTransmissionMaterial, Float } from "@react-three/drei";
 import * as THREE from "three";
+import { getPreloadSnapshot, getServerPreloadSnapshot, markAssetFailed, markAssetReady, subscribePreload } from "@/lib/preload";
+import { useViewportWidth } from "@/lib/useViewportWidth";
+
+const readyTextLayers = new Set<string>();
+
+function SceneWarmup() {
+  const compiling = useRef(false);
+  const compiled = useRef(false);
+  const paintedFrames = useRef(0);
+  useFrame(({ gl, scene, camera }) => {
+    if (!compiling.current && readyTextLayers.size === 4) {
+      compiling.current = true;
+      void gl.compileAsync(scene, camera).then(() => {
+        compiled.current = true;
+      }).catch(() => markAssetFailed("scene"));
+    }
+    if (compiled.current && ++paintedFrames.current === 3) markAssetReady("scene");
+  });
+  return null;
+}
+
+function SceneUnavailable() {
+  useEffect(() => { markAssetFailed("scene"); }, []);
+  return null;
+}
+
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <SceneUnavailable /> : this.props.children; }
+}
 
 // --- Realistic Water / Liquid Dark Matter ---
 function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
@@ -14,6 +46,7 @@ function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
 
   const ripples = useRef<{ x: number; y: number; time: number; strength: number }[]>([]);
   const lastMouse = useRef({ x: 0, y: 0 });
+  const pendingTouchRipple = useRef(false);
 
   const gridX = isMobile ? 64 : 140;
   const gridY = isMobile ? 64 : 140;
@@ -26,6 +59,7 @@ function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
+        if (e.type === "touchstart") pendingTouchRipple.current = true;
         mouse.current.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
         mouse.current.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
       }
@@ -57,14 +91,15 @@ function LiquidDarkMatter({ isMobile }: { isMobile: boolean }) {
     
     const lastRippleTime = ripples.current.length > 0 ? ripples.current[ripples.current.length - 1].time : 0;
     
-    if (speed > 0.12 && time - lastRippleTime > 0.08) { 
+    if (pendingTouchRipple.current || (speed > 0.03 && time - lastRippleTime > 0.04)) {
       ripples.current.push({
         x: mouseWorldX,
         y: mouseWorldY,
         time: time,
-        strength: Math.min(Math.max(speed * 0.6, 0.45), 2.0)
+        strength: Math.min(Math.max(speed * 0.8, pendingTouchRipple.current ? 1 : 0.6), 2.2)
       });
-      if (ripples.current.length > 30) {
+      pendingTouchRipple.current = false;
+      if (ripples.current.length > (isMobile ? 12 : 50)) {
         ripples.current.shift();
       }
     }
@@ -171,6 +206,7 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
     <group ref={groupRef} position={[0, 0, 0]}>
       {/* Background Shadow Layer */}
       <Text
+        font="/font.ttf" characters="A E T H R" onSync={() => readyTextLayers.add("shadow")}
         fontSize={textSize}
         letterSpacing={0.15}
         color="#000000"
@@ -181,6 +217,7 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
 
       {/* Deep Core Layer */}
       <Text
+        font="/font.ttf" characters="A E T H R" onSync={() => readyTextLayers.add("core")}
         fontSize={textSize}
         letterSpacing={0.15}
         color="#ffffff"
@@ -193,12 +230,15 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
       {/* Floating Glass Refraction Layer */}
       <Float speed={2} rotationIntensity={0.1} floatIntensity={0.2}>
         <Text
+          font="/font.ttf" characters="A E T H R" onSync={() => readyTextLayers.add("glass")}
           fontSize={textSize}
           letterSpacing={0.15}
           position={[0, 0, 0.5]} 
         >
           A E T H E R
           <MeshTransmissionMaterial 
+            resolution={isMobile ? 256 : 512}
+            samples={isMobile ? 4 : 6}
             backside 
             thickness={2} 
             roughness={0.06} 
@@ -213,11 +253,13 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
       {/* Surface Layer Chrome Outline */}
       <Float speed={1.5} rotationIntensity={0.05} floatIntensity={0.1}>
         <Text
+          font="/font.ttf" characters="A E T H R" onSync={() => readyTextLayers.add("outline")}
           fontSize={textSize}
           letterSpacing={0.15}
           fillOpacity={0}
           strokeWidth={0.02}
-          strokeColor="rgba(255, 255, 255, 0.6)"
+          strokeColor="#ffffff"
+          strokeOpacity={0.6}
           position={[0, 0, 1.8]} 
         >
           A E T H E R
@@ -229,26 +271,24 @@ function SubmergedText({ isMobile }: { isMobile: boolean }) {
 
 // --- Main Scene ---
 export default function Scene() {
-  const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    setIsMobile(window.innerWidth < 768);
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const pathname = usePathname();
+  const progress = useSyncExternalStore(subscribePreload, getPreloadSnapshot, getServerPreloadSnapshot);
+  const viewportWidth = useViewportWidth();
+  const isMobile = viewportWidth < 768;
   
-  if (!mounted) return null;
+  if (viewportWidth === 0) return null;
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none bg-[#020202] overflow-hidden flex items-center justify-center">
-      <Canvas 
+      <SceneBoundary>
+      <Canvas
+        fallback={<SceneUnavailable />}
+        frameloop={pathname === "/" && progress.sceneReady ? "demand" : "always"}
         camera={{ position: [0, 0, isMobile ? 42 : 35], fov: isMobile ? 65 : 60 }} 
         dpr={isMobile ? [1, 1.5] : [1, 2]}
       >
-        <fog attach="fog" args={["#020202", 15, 45]} />
+        <Suspense fallback={null}>
+        <fog attach="fog" args={["#020202", isMobile ? 30 : 15, isMobile ? 75 : 45]} />
         
         {/* Environment Map loaded locally from public/city.hdr */}
         <Environment files="/city.hdr" />
@@ -261,7 +301,10 @@ export default function Scene() {
         
         <LiquidDarkMatter isMobile={isMobile} />
         <SubmergedText isMobile={isMobile} />
+        <SceneWarmup />
+        </Suspense>
       </Canvas>
+      </SceneBoundary>
     </div>
   );
 }

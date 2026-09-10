@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className="is-preloading">
+    <html lang="zh-CN">
       <head>
         <link rel="preload" as="font" href="/font.ttf" type="font/ttf" crossOrigin="anonymous" />
       </head>

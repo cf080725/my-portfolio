@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 import { setHasEntered } from "@/lib/store";
+import { markAssetReady } from "@/lib/preload";
+import { useViewportWidth } from "@/lib/useViewportWidth";
 
 const WORDS = [
   "TRANSCENDENCE",
@@ -88,13 +90,11 @@ const MagneticButton = () => {
 export default function PhysicsCanvas() {
   const spotlightRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-  const [isReady, setIsReady] = useState(false);
+  const viewportWidth = useViewportWidth();
+  const isDesktop = viewportWidth >= 768;
+  const isReady = viewportWidth > 0;
 
   useEffect(() => {
-    const desktop = window.innerWidth >= 768;
-    setIsDesktop(desktop);
-    setIsReady(true);
 
     let currentX = window.innerWidth / 2;
     let currentY = window.innerHeight / 2;
@@ -134,9 +134,14 @@ export default function PhysicsCanvas() {
 
     let animationFrameId: number;
     let clock = 0;
+    let paintedFrames = 0;
 
     const render = () => {
       clock += 0.02;
+      // Allow fonts and the first spotlight paints to finish behind the loader.
+      if (document.fonts.status === "loaded" && ++paintedFrames === 3) {
+        markAssetReady("spotlight");
+      }
 
       // Ambient wandering flashlight when idle
       const timeSinceInteraction = Date.now() - lastInteractionTime;
@@ -182,14 +187,13 @@ export default function PhysicsCanvas() {
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#030303] select-none">
-      {/* SVG Filter for Liquid Glass Refraction (Desktop Only for GPU optimization) */}
-      {isDesktop && (
+      {/* Keep refraction on touch screens with a lighter noise filter. */}
         <svg className="absolute w-0 h-0" aria-hidden="true">
           <defs>
             <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.015 0.01" numOctaves="3" result="noise" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.015 0.01" numOctaves={isDesktop ? 3 : 1} result="noise" />
               <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2 -0.5" in="noise" result="coloredNoise" />
-              <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale="25" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+              <feDisplacementMap in="SourceGraphic" in2="coloredNoise" scale={isDesktop ? 25 : 18} xChannelSelector="R" yChannelSelector="G" result="displaced" />
               <feGaussianBlur in="displaced" stdDeviation="1" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
@@ -198,7 +202,6 @@ export default function PhysicsCanvas() {
             </filter>
           </defs>
         </svg>
-      )}
 
       {/* Layer 1: Base Dark Abyss Typography (Faint silhouette) */}
       <div className="absolute inset-0 z-0 text-white/[0.04] pointer-events-none flex items-center justify-center">
@@ -211,7 +214,7 @@ export default function PhysicsCanvas() {
         className="absolute inset-0 z-10 text-white pointer-events-none flex items-center justify-center transition-opacity duration-700"
         style={{
           opacity: isReady ? 1 : 0,
-          filter: isDesktop ? "url(#liquid-distortion) drop-shadow(0 0 15px rgba(255,255,255,0.4))" : "drop-shadow(0 0 10px rgba(255,255,255,0.3))",
+          filter: "url(#liquid-distortion) drop-shadow(0 0 10px rgba(255,255,255,0.3))",
           willChange: "clip-path"
         }}
       >

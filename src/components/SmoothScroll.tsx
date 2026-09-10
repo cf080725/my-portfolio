@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lenis = new Lenis({
@@ -38,7 +41,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       window.removeEventListener("portfolio:preloader-change", handlePreloaderChange);
       lenis.destroy();
     };
-  }, []);
+  // Refresh dimensions and release the previous instance on page changes.
+  }, [pathname]);
 
   return <>{children}</>;
 }
